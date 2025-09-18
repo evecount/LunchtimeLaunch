@@ -506,13 +506,13 @@ We are confident that by adhering to this plan, we can build a successful and su
                 {screen === 'welcome' && (
                     <div className="space-y-6 text-center">
                         <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">The 50-Minute Founder</h1>
-                        <p className="text-gray-600 mb-8 max-w-2xl mx-auto">Stuck on your commute dreaming of quitting your job? Let's turn that dream into a plan. This guided workshop helps you build a professional business plan in under an hour. Think of it as a focused sprint to bring your vision to life.</p>
+                        <p className="text-gray-600 mb-8 max-w-2xl mx-auto">This guided workshop helps you build a professional business plan in under an hour. Treat this as a real pitch session: think clearly, be concise, and articulate your vision.</p>
                         <div className="bg-indigo-50 border-l-4 border-indigo-500 rounded-r-xl p-6 mb-8 text-left">
                             <h2 className="text-2xl font-bold text-indigo-700 mb-2">How It Works</h2>
                             <ul className="list-disc list-inside space-y-2 text-indigo-900">
                                 <li><strong>Focused Sprint:</strong> You have 50 minutes to answer a series of questions. The timer keeps you on track.</li>
                                 <li><strong>Pitch Ready:</strong> Your answers will generate a professional business plan ready for investors.</li>
-                                <li><strong>Build Your Escape Plan:</strong> This is your chance to lay the foundation for your new venture. Make it count!</li>
+                                <li><strong>Build Your Foundation:</strong> This is your chance to lay the foundation for your new venture. Make it count!</li>
                             </ul>
                         </div>
                         <div className="flex flex-col items-center justify-center space-y-4 mb-8">
@@ -598,5 +598,7 @@ We are confident that by adhering to this plan, we can build a successful and su
 };
 
 export default BusinessPlanGenerator;
+
+    
 
     
