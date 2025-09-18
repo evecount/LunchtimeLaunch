@@ -3,6 +3,7 @@
 import { refineCustomerPersona } from '@/ai/flows/refine-customer-persona';
 import { researchMarketRates } from '@/ai/flows/research-market-rates';
 import { analyzeStartupCosts } from '@/ai/flows/analyze-startup-costs';
+import { researchCompetitors } from '@/ai/flows/research-competitors';
 import { z } from 'zod';
 
 const refinePersonaSchema = z.object({
@@ -48,5 +49,20 @@ export async function analyzeStartupCostsAction(input: z.infer<typeof analyzeCos
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to analyze startup costs.' };
+    }
+}
+
+const researchCompetitorsSchema = z.object({
+    businessInfo: z.string(),
+});
+
+export async function researchCompetitorsAction(input: z.infer<typeof researchCompetitorsSchema>) {
+    try {
+        const validatedInput = researchCompetitorsSchema.parse(input);
+        const result = await researchCompetitors(validatedInput);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to research competitors.' };
     }
 }

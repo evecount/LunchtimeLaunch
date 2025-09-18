@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2 } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
-import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction } from '@/lib/actions';
+import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -137,7 +137,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research' | 'analyzeCosts') => {
+  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
     setLoadingStates(prev => ({ ...prev, [field]: true }));
     const currentAnswer = answers[field];
 
@@ -190,6 +190,15 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
               toast({ title: "Startup cost analysis complete!" });
           } else {
               throw new Error(result.error || 'Failed to analyze startup costs.');
+          }
+      } else if (action === 'researchCompetitors' && field === 'competitors') {
+          result = await researchCompetitorsAction({ businessInfo: existingAnswers });
+          if (result.success && result.data) {
+              const competitorText = result.data.competitors.map(c => `**${c.name}**\n${c.description}`).join('\n\n');
+              handleAnswerChange(field, competitorText);
+              toast({ title: "Competitor research complete!" });
+          } else {
+              throw new Error(result.error || 'Failed to research competitors.');
           }
       }
     } catch (error: any) {
@@ -470,6 +479,20 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         >
           {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
           Research Rates
+        </Button>
+      );
+    }
+
+    if (key === 'competitors') {
+      return (
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => handleAIAction('competitors', 'researchCompetitors')}
+          disabled={isLoading}
+        >
+          {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          Help me find them
         </Button>
       );
     }
