@@ -17,6 +17,7 @@ export type CanvasSectionId =
   | 'cost_of_sale'
   | 'profit_per_unit'
   | 'competitors'
+  | 'competitor_notes'
   | 'logo_shape'
   | 'logo_text_inside'
   | 'geographic_region';

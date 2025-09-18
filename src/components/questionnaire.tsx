@@ -55,7 +55,7 @@ const questions = [
         description: 'Your value proposition is a clear, compelling statement that explains why a customer should choose your product. Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
     },
-    { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors? Specify a geographic region to narrow your search.', type: 'textarea_with_input' },
+    { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors? Specify a geographic region to narrow your search and let Launch Bestie analyze them.', type: 'ai_competitor_analysis' },
     { key: 'solution', title: '8. Solution', description: 'Clear-ly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
@@ -121,7 +121,8 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             };
         } else if (q.key === 'competitors') {
             initialAnswers[q.key] = {
-                competitors: data.competitors || '',
+                analysis: data.competitors ? JSON.parse(data.competitors) : null,
+                notes: data.competitor_notes || '',
                 geographic_region: data.geographic_region || '',
             };
         } else if (q.key === 'startup_capital') {
@@ -158,7 +159,8 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       updateField('logo_shape', value.shape);
       updateField('logo_text_inside', JSON.stringify(value.textInside));
     } else if (key === 'competitors' && typeof value === 'object' && value !== null) {
-        updateField('competitors', value.competitors);
+        updateField('competitors', JSON.stringify(value.analysis));
+        updateField('competitor_notes', value.notes);
         updateField('geographic_region', value.geographic_region);
     } else if (key === 'startup_capital' && typeof value === 'object' && value !== null) {
         updateField('startup_capital', JSON.stringify(value.analysis));
@@ -255,8 +257,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
               geographicRegion: currentAnswer.geographic_region
           });
           if (result.success && result.data) {
-              const competitorText = result.data.competitors.map(c => `**${c.name}**\n${c.description}`).join('\n\n');
-              handleAnswerChange(stateKey, {...currentAnswer, competitors: competitorText});
+              handleAnswerChange(stateKey, {...currentAnswer, analysis: result.data});
               toast({ title: "Competitor research complete!" });
           } else {
               throw new Error(result.error || 'Failed to research competitors.');
@@ -364,28 +365,70 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       case 'textarea':
         return <Textarea value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} rows={6} />;
 
-      case 'textarea_with_input':
-        const competitorValue = answers[key] || { competitors: '', geographic_region: '' };
-        const handleCompetitorChange = (field: string, fieldValue: string) => {
-            const newValue = { ...competitorValue, [field]: fieldValue };
-            handleAnswerChange(key, newValue);
-            saveAnswer(key, newValue);
-        };
-        return (
-            <div className="space-y-4">
-                <Textarea 
-                    value={competitorValue.competitors || ''} 
-                    onChange={e => handleCompetitorChange('competitors', e.target.value)} 
-                    placeholder="List your main competitors here." 
-                    rows={6} 
-                />
-                <Input 
-                    value={competitorValue.geographic_region || ''} 
-                    onChange={e => handleCompetitorChange('geographic_region', e.target.value)} 
-                    placeholder="Geographic region (e.g. 'global', 'USA', 'San Francisco')" 
-                />
-            </div>
-        );
+      case 'ai_competitor_analysis': {
+            const competitorValue = answers[key] || { analysis: null, notes: '', geographic_region: '' };
+            const handleCompetitorChange = (field: string, fieldValue: string) => {
+                const newValue = { ...competitorValue, [field]: fieldValue };
+                handleAnswerChange(key, newValue);
+                saveAnswer(key, newValue);
+            };
+            return (
+                <div className="space-y-4">
+                    <Input 
+                        value={competitorValue.geographic_region || ''} 
+                        onChange={e => handleCompetitorChange('geographic_region', e.target.value)} 
+                        placeholder="Geographic region (e.g. 'global', 'USA', 'San Francisco')" 
+                    />
+                    <Button 
+                        className="w-full"
+                        onClick={() => handleAIAction('competitors', 'researchCompetitors')}
+                        disabled={loadingStates[key]}
+                    >
+                        {loadingStates[key] ? <Loader2 className="animate-spin" /> : <Wand2 />}
+                        {competitorValue.analysis ? 'Re-analyze Competitors' : 'Analyze Competitors'}
+                    </Button>
+                    {competitorValue.analysis && (
+                        <div className="space-y-6 mt-4">
+                            <h3 className="font-semibold text-lg mb-2">Competitor Analysis</h3>
+                            <Accordion type="single" collapsible className="w-full">
+                                {competitorValue.analysis.competitors?.map((c: any, index: number) => (
+                                    <AccordionItem value={`competitor-${index}`} key={`competitor-${index}`}>
+                                        <AccordionTrigger>{c.name}</AccordionTrigger>
+                                        <AccordionContent className="space-y-4">
+                                            <p>{c.description}</p>
+                                            <div>
+                                                <h4 className="font-semibold">Strengths</h4>
+                                                <ul className="list-disc list-inside mt-1">
+                                                    {c.strengths?.map((s: string, i: number) => <li key={i}>{s}</li>)}
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <h4 className="font-semibold">Weaknesses</h4>
+                                                <ul className="list-disc list-inside mt-1">
+                                                    {c.weaknesses?.map((w: string, i: number) => <li key={i}>{w}</li>)}
+                                                </ul>
+                                            </div>
+                                             <div>
+                                                <h4 className="font-semibold">Advertising Platforms</h4>
+                                                <ul className="list-disc list-inside mt-1">
+                                                    {c.advertisingPlatforms?.map((p: string, i: number) => <li key={i}>{p}</li>)}
+                                                </ul>
+                                            </div>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                        </div>
+                    )}
+                     <Textarea 
+                        value={competitorValue.notes || ''} 
+                        onChange={e => handleCompetitorChange('notes', e.target.value)} 
+                        placeholder="Add your own notes about competitors here." 
+                        rows={4}
+                    />
+                </div>
+            );
+        }
 
       case 'radio-and-checkboxes':
         return (
@@ -709,15 +752,9 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
     if (key === 'competitors') {
       return (
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={() => handleAIAction('competitors_region', 'researchCompetitors')}
-          disabled={loadingStates['competitors']}
-        >
-          {loadingStates['competitors'] ? <Loader2 className="animate-spin" /> : <Wand2 />}
-          Help me find them
-        </Button>
+        <p className="text-sm text-muted-foreground text-center">
+            Let Launch Bestie analyze your competition to find their strengths, weaknesses, and marketing channels.
+        </p>
       );
     }
 
