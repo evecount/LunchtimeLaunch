@@ -34,7 +34,7 @@ const questions = [
     {
         key: 'customerSegments',
         title: '5. Customer Segments & Persona',
-        description: 'Defining your target audience is the first step to building a successful product. Who is your ideal customer? Define their persona and where they get their information.',
+        description: "Defining your target audience is the first step to building a successful product. While it's important to be specific, think about the widest possible market for your product. For example, there's a limit to how many left-handed scissors you can sell. Who is your ideal customer? Define their persona and where they get their information.",
         type: 'persona-and-channels',
         options: {
             personaName: 'Give your persona a name (e.g., "Eco-Conscious Emily" or "Busy Mom Maria")',
