@@ -106,7 +106,7 @@ export default function Home() {
   return (
     <div className="w-full min-h-screen bg-background text-foreground flex items-center justify-center p-4">
       <div className="max-w-2xl w-full text-center">
-        <h1 className="text-4xl md:text-5xl font-headline text-primary mb-4">
+        <h1 className="text-4xl md:text-5xl font-headline text-accent mb-4">
           The Lunchtime Launch
         </h1>
         <p className="text-xl md:text-2xl text-muted-foreground mb-8">
@@ -114,22 +114,22 @@ export default function Home() {
         </p>
 
         <div className="bg-card p-8 rounded-lg shadow-lg border border-border text-left mb-8">
-            <h2 className="text-2xl font-bold font-headline text-primary mb-4">How It Works</h2>
+            <h2 className="text-2xl font-bold font-headline text-accent mb-4">How It Works</h2>
             <p className="text-muted-foreground mb-6">
                 Whether you're on your lunch break or ready for launch, this guided workshop helps you build a professional business plan in under an hour. Treat this as a real pitch session: think clearly, be concise, and articulate your vision.
             </p>
 
-            <div className="relative p-6 border-l-2 border-accent">
+            <div className="relative p-6 border-l-2 border-primary">
                 <div className="mb-6">
-                    <h3 className="font-bold text-lg text-primary">1. Guided Questionnaire</h3>
+                    <h3 className="font-bold text-lg text-accent">1. Guided Questionnaire</h3>
                     <p className="text-muted-foreground">Answer a series of questions designed to make you think like a VC-backed founder.</p>
                 </div>
                 <div className="mb-6">
-                    <h3 className="font-bold text-lg text-primary">2. Timed Exercise</h3>
+                    <h3 className="font-bold text-lg text-accent">2. Timed Exercise</h3>
                     <p className="text-muted-foreground">A 50-minute timer keeps you focused and on track.</p>
                 </div>
                 <div>
-                    <h3 className="font-bold text-lg text-primary">3. Instant Business Plan</h3>
+                    <h3 className="font-bold text-lg text-accent">3. Instant Business Plan</h3>
                     <p className="text-muted-foreground">Generate a professional Lean Canvas and a shareable pitch document.</p>
                 </div>
             </div>
