@@ -11,8 +11,8 @@ const playfairDisplay = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: 'Business Plan Generator',
-  description: 'Generate a business plan for your direct sales venture.',
+  title: 'The Lunchtime Launch | Business Plan Generator for Startups',
+  description: 'Generate a professional business plan for your new SaaS, product, or service idea. The Lunchtime Launch helps aspiring founders and entrepreneurs create a pitch-ready plan in under an hour.',
 };
 
 export default function RootLayout({
