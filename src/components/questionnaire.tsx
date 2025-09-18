@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -169,7 +169,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   const handleAnswerChange = (key: string, value: any) => {
     setAnswers(prev => ({ ...prev, [key]: value }));
   };
-
+  
   const saveAnswer = (key: string, value: any) => {
     if (key === 'uniqueValueProposition' && typeof value === 'object' && value !== null) {
         const fullPitch = `For ${value.target || '[target customer]'} who ${value.need || '[statement of need]'}, the ${answers['company_name']?.name || '[product name]'} is a ${value.category || '[product category]'} that ${value.benefit || '[statement of key benefit]'}. Unlike ${value.competitor || '[competitor]'}, our product ${value.differentiator || '[key differentiator]'}.`;
@@ -190,6 +190,49 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       updateField(key as any, valueToStore);
     }
   };
+
+  useEffect(() => {
+    if (currentQuestion.key === 'uniqueValueProposition' && isInitialized) {
+      const pitchValue = answers['uniqueValueProposition'] || {};
+      // Only run if the AI-generated fields are empty.
+      if (!pitchValue.benefit && !pitchValue.differentiator && !pitchValue.need) {
+        
+        const fetchUvpSuggestions = async () => {
+          setLoadingStates(prev => ({ ...prev, uniqueValueProposition: true }));
+          try {
+            const existingAnswers = getExistingAnswers('uniqueValueProposition');
+            const result = await generateUvpSuggestionsAction({ existingAnswers });
+
+            if (result.success && result.data) {
+              const currentPitch = answers['uniqueValueProposition'] || {};
+              const newPitch = {
+                ...currentPitch,
+                need: result.data.statementOfNeed,
+                benefit: result.data.keyBenefit,
+                differentiator: result.data.keyDifferentiator,
+              };
+              handleAnswerChange('uniqueValueProposition', newPitch);
+              saveAnswer('uniqueValueProposition', newPitch);
+              toast({ title: "Launch Bestie drafted your UVP!" });
+            } else {
+              throw new Error(result.error || 'Failed to get UVP suggestions.');
+            }
+          } catch (error: any) {
+            toast({
+              title: 'AI Action Failed',
+              description: error.message,
+              variant: 'destructive',
+            });
+          } finally {
+            setLoadingStates(prev => ({ ...prev, uniqueValueProposition: false }));
+          }
+        };
+
+        fetchUvpSuggestions();
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentQuestionIndex, isInitialized]);
   
   const nextQuestion = () => {
     const currentQuestion = questions[currentQuestionIndex];
@@ -313,23 +356,25 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     let value = answers[key] || {};
 
     if (key === 'uniqueValueProposition') {
-        if (!value.target) {
-            const customerPersona = answers['customerSegments'] || {};
-            const problem = answers['problem'] || {};
-            const competitors = answers['competitors'] || {};
+      const customerPersona = answers['customerSegments'] || {};
+      const problem = answers['problem'] || {};
+      const competitors = answers['competitors'] || {};
 
-            value = {
-                target: customerPersona.name || '',
-                need: value.need || '', 
-                category: problem.type || '',
-                benefit: value.benefit || '', 
-                competitor: competitors.analysis?.competitors?.[0]?.name || '',
-                differentiator: value.differentiator || '',
-            };
-            answers[key] = value;
-        }
+      const currentPitchValue = answers[key] || {};
+      
+      value = {
+          target: currentPitchValue.target || customerPersona.name || '',
+          need: currentPitchValue.need || '', 
+          category: currentPitchValue.category || problem.type || '',
+          benefit: currentPitchValue.benefit || '', 
+          competitor: currentPitchValue.competitor || competitors.analysis?.competitors?.[0]?.name || '',
+          differentiator: currentPitchValue.differentiator || '',
+      };
+      
+      if (JSON.stringify(value) !== JSON.stringify(currentPitchValue)) {
+        handleAnswerChange(key, value);
+      }
     }
-
 
     switch (type) {
       case 'logo-builder':
@@ -765,7 +810,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
   const renderAIHelper = (question: typeof questions[0]) => {
     const { key } = question;
-    const isLoading = loadingStates[key];
+    const isLoading = loadingStates[key] || loadingStates['uniqueValueProposition'];
 
     if (key === 'company_name') {
       return (
@@ -791,9 +836,18 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     
     if (key === 'uniqueValueProposition') {
         return (
-            <p className="text-sm text-muted-foreground text-center">
-                Launch Bestie is thinking... Ask a question on another step!
-            </p>
+            <div className="text-center">
+                {isLoading ? (
+                    <div className="flex flex-col items-center gap-2">
+                        <Loader2 className="animate-spin" />
+                        <p className="text-sm text-muted-foreground">Bestie is drafting your UVP...</p>
+                    </div>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        Your Launch Bestie will suggest a draft for your value proposition based on your previous answers.
+                    </p>
+                )}
+            </div>
         );
     }
 
@@ -918,3 +972,5 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     </div>
   );
 }
+
+    
