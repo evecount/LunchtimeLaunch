@@ -304,7 +304,27 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
   const renderQuestion = (question: typeof questions[0]) => {
     const { key, type, title, description, options } = question;
-    const value = answers[key] || {};
+    let value = answers[key] || {};
+
+    // Pre-fill logic for elevator pitch
+    if (key === 'uniqueValueProposition' && !value.target && !value.need && !value.category && !value.benefit) {
+        const customerPersona = answers['customerSegments'] || {};
+        const problem = answers['problem'] || {};
+        const company = answers['company_name'] || {};
+        const competitors = answers['competitors'] || {};
+        
+        value = {
+            target: customerPersona.name || '',
+            need: '', // This one is harder to auto-fill, left for user
+            category: problem.type || '',
+            benefit: '', // Also subjective, left for user
+            competitor: competitors.analysis?.competitors?.[0]?.name || '',
+            differentiator: '', // Also subjective
+        };
+        // Update state without saving immediately to let user edit
+        answers[key] = value;
+    }
+
 
     switch (type) {
       case 'logo-builder':
@@ -577,7 +597,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         );
 
       case 'elevator-pitch':
-        const pitchValue = answers[key] || {};
+        const pitchValue = value; // Use the value from the pre-fill logic
         const handlePitchChange = (field: string, fieldValue: string) => {
           const newPitch = { ...pitchValue, [field]: fieldValue };
           handleAnswerChange(key, newPitch);
