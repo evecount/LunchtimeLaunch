@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Wand2, Rocket } from 'lucide-react';
 import { downloadMarkdown } from '@/lib/markdown';
 
 export function LeanCanvas({ onBack }: { onBack: () => void }) {
@@ -95,7 +95,7 @@ export function LeanCanvas({ onBack }: { onBack: () => void }) {
         </p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {LEAN_CANVAS_SECTIONS.map((section) => (
-          <Card key={section.id} className={`transition-all duration-300 ${activeSection === section.id ? 'shadow-2xl scale-105' : 'shadow-md'}`}>
+          <Card key={section.id} className={`transition-all duration-300 ${activeSection === section.id ? 'shadow-2xl scale-105' : 'shadow-md'} ${section.id === 'uniqueValueProposition' ? 'lg:col-span-1 xl:col-span-1':''}`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <section.icon className="h-4 w-4 text-muted-foreground" />
@@ -148,6 +148,27 @@ export function LeanCanvas({ onBack }: { onBack: () => void }) {
             </CardContent>
           </Card>
         ))}
+         <Card className="bg-primary text-primary-foreground transition-all duration-300 shadow-lg hover:shadow-2xl hover:scale-105">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                    <Rocket className="h-4 w-4" />
+                    Ready to Launch?
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center text-center h-full pb-6">
+                <div className="flex-grow flex flex-col items-center justify-center">
+                    <p className="text-base font-semibold mb-4">
+                        Let's bring your idea to market.
+                    </p>
+                    <p className="text-sm opacity-90 mb-6">
+                        Schedule a free consultation to discuss your vision and how we can help build and launch your app.
+                    </p>
+                </div>
+                <Button variant="secondary" className="w-full bg-primary-foreground text-primary hover:bg-primary-foreground/90">
+                    Book a Free Consultation
+                </Button>
+            </CardContent>
+        </Card>
       </div>
     </div>
   );
