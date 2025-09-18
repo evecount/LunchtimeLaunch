@@ -31,8 +31,9 @@ export default function RootLayout({
       >
         <main className="flex-1">{children}</main>
         <footer className="bg-accent text-accent-foreground p-4 text-center text-sm">
-          Brought to you by Motion and Still - We help you get your app to
-          market
+          <a href="https://www.motionandstill.com" target="_blank" rel="noopener noreferrer" className="hover:underline">
+            www.motionandstill.com
+          </a> - We help you get your business launched.
         </footer>
         <Toaster />
       </body>
