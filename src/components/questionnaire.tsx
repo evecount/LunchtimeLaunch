@@ -16,6 +16,7 @@ import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { Switch } from '@/components/ui/switch';
 
 // This should be fetched from a central place
 const questions = [
@@ -137,6 +138,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (key === 'company_name' && typeof value === 'object' && value !== null) {
       updateField('company_name', value.name);
       updateField('logo_shape' as any, value.shape);
+      updateField('logo_text_inside' as any, value.textInside);
     } else {
       const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
       updateField(key as any, valueToStore);
@@ -245,7 +247,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
     switch (type) {
       case 'logo-builder':
-          const companyValue = answers[key] || { name: '', shape: 'circle' };
+          const companyValue = answers[key] || { name: '', shape: 'circle', textInside: false };
           const handleCompanyValueChange = (field: string, fieldValue: any) => {
             handleAnswerChange(key, { ...companyValue, [field]: fieldValue });
           };
@@ -280,15 +282,33 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                   ))}
                 </div>
               </div>
+                <div className="flex items-center space-x-2">
+                    <Switch
+                        id="text-inside-switch"
+                        checked={companyValue.textInside}
+                        onCheckedChange={(checked) => handleCompanyValueChange('textInside', checked)}
+                    />
+                    <Label htmlFor="text-inside-switch">Place text inside symbol</Label>
+                </div>
               <div>
                 <Label className="font-semibold">Logo Preview</Label>
                 <div className="bg-muted rounded-lg p-8 flex flex-col justify-center items-center h-48 border border-dashed mt-2">
-                   <div className="relative w-24 h-24 flex items-center justify-center text-foreground mb-2">
+                   <div className={cn(
+                       "relative w-24 h-24 flex items-center justify-center text-foreground",
+                       !companyValue.textInside && "mb-2"
+                   )}>
                     {SelectedIcon && React.cloneElement(SelectedIcon, { className: 'h-full w-full' })}
+                    {companyValue.textInside && (
+                        <span className="absolute text-sm font-bold text-foreground font-sans text-center break-words max-w-full px-2">
+                            {companyValue.name || 'Your Co.'}
+                        </span>
+                    )}
                    </div>
-                   <span className="text-xl font-bold text-foreground font-sans text-center break-words">
-                        {companyValue.name || 'Your Co.'}
-                    </span>
+                   {!companyValue.textInside && (
+                        <span className="text-xl font-bold text-foreground font-sans text-center break-words">
+                            {companyValue.name || 'Your Co.'}
+                        </span>
+                   )}
                 </div>
               </div>
             </div>

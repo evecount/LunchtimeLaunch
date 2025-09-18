@@ -17,7 +17,8 @@ export type CanvasSectionId =
   | 'cost_of_sale'
   | 'profit_per_unit'
   | 'competitors'
-  | 'logo_shape';
+  | 'logo_shape'
+  | 'logo_text_inside';
 
 export type LeanCanvasData = Record<CanvasSectionId, string>;
 
