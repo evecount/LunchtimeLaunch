@@ -8,17 +8,18 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2, PartyPopper } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2, PartyPopper, Circle, Square, Shield, Diamond } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
 import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 // This should be fetched from a central place
 const questions = [
-    { key: 'company_name', title: '1. Company Name', description: 'What is the name of your company?', type: 'text-input' },
+    { key: 'company_name', title: '1. Company Name & Logo', description: 'What is the name of your company? Let\'s create a simple logo for it.', type: 'logo-builder' },
     { key: 'founder_name', title: '2. Founder Name', description: 'What is the name of the founder?', type: 'text-input' },
     { key: 'industry', title: '3. Industry', description: 'What industry is your business in? (e.g., SaaS, E-commerce, Health & Wellness)', type: 'text-input' },
     {
@@ -55,7 +56,7 @@ const questions = [
         type: 'elevator-pitch'
     },
     { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors?', type: 'textarea' },
-    { key: 'solution', title: '8. Solution', description: 'Clearly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
+    { key: 'solution', title: '8. Solution', description: 'Clear-ly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
         title: '9. Startup Capital',
@@ -78,6 +79,15 @@ const questions = [
         }
     },
     { key: 'unfairAdvantage', title: '16. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
+];
+
+const SHAPES = [
+  { id: 'circle', icon: <Circle className="h-12 w-12" /> },
+  { id: 'square', icon: <Square className="h-12 w-12" /> },
+  { id: 'shield', icon: <Shield className="h-12 w-12" /> },
+  { id: 'diamond', icon: <Diamond className="h-12 w-12" /> },
+  { id: 'hexagon', icon: <path d="M12 2l8 4.5v9l-8 4.5-8-4.5v-9L12 2z" /> },
+  { id: 'cross', icon: <path d="M12 4L8 8H4v4l4 4v4h4l4-4h4V8l-4-4h-4z" /> }
 ];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
@@ -110,9 +120,16 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
   const saveAnswer = (key: string, value: any) => {
     if (key === 'uniqueValueProposition' && typeof value === 'object' && value !== null) {
-        const fullPitch = `For ${value.target || '[target customer]'} who ${value.need || '[statement of need]'}, the ${answers['company_name'] || '[product name]'} is a ${value.category || '[product category]'} that ${value.benefit || '[statement of key benefit]'}. Unlike ${value.competitor || '[competitor]'}, our product ${value.differentiator || '[key differentiator]'}.`;
+        const fullPitch = `For ${value.target || '[target customer]'} who ${value.need || '[statement of need]'}, the ${answers['company_name']?.name || '[product name]'} is a ${value.category || '[product category]'} that ${value.benefit || '[statement of key benefit]'}. Unlike ${value.competitor || '[competitor]'}, our product ${value.differentiator || '[key differentiator]'}.`;
         updateField('uniqueValueProposition', fullPitch);
     }
+    
+    // For company name/logo, we store the whole object.
+    if (key === 'company_name') {
+      const companyName = typeof value === 'object' ? value.name : value;
+      updateField('company_name', companyName);
+    }
+
     const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
     updateField(key as any, valueToStore);
   };
@@ -218,20 +235,62 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     const value = answers[key] || {};
 
     switch (type) {
-      case 'text-input':
-        return (
-          <div className="space-y-4">
-            <Input value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />
-            {key === 'company_name' && (
+      case 'logo-builder':
+          const companyValue = answers[key] || { name: '', shape: 'circle' };
+          const handleCompanyValueChange = (field: string, fieldValue: any) => {
+            handleAnswerChange(key, { ...companyValue, [field]: fieldValue });
+          };
+          return (
+            <div className="space-y-6">
+              <Input
+                value={companyValue.name || ''}
+                onChange={e => handleCompanyValueChange('name', e.target.value)}
+                placeholder="Enter your company name"
+              />
               <div className="space-y-4">
-                <div className="bg-muted rounded-lg p-8 flex justify-center items-center h-48 border border-dashed">
-                  <span className="text-3xl font-bold text-muted-foreground font-sans">
-                    {answers[key] || 'Your Company'}
-                  </span>
+                <Label className="font-semibold">Choose Your Base Shape</Label>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
+                  {SHAPES.map(shape => (
+                    <button
+                      key={shape.id}
+                      onClick={() => handleCompanyValueChange('shape', shape.id)}
+                      className={cn(
+                        "flex justify-center items-center p-4 border-2 rounded-lg transition-colors",
+                        companyValue.shape === shape.id
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary'
+                      )}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8 text-foreground">
+                        {shape.icon}
+                      </svg>
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
-          </div>
+              <div>
+                <Label className="font-semibold">Logo Preview</Label>
+                <div className="bg-muted rounded-lg p-8 flex justify-center items-center h-48 border border-dashed mt-2">
+                   <div className="relative w-32 h-32 flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" className="absolute w-full h-full text-foreground">
+                      {companyValue.shape === 'circle' && <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="4" />}
+                      {companyValue.shape === 'square' && <rect x="2" y="2" width="96" height="96" fill="none" stroke="currentColor" strokeWidth="4" />}
+                      {companyValue.shape === 'shield' && <path d="M12 2L4 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-8-3z" transform="scale(4.16) translate(-2, -2)" fill="none" stroke="currentColor" strokeWidth="1" />}
+                      {companyValue.shape === 'diamond' && <path d="M50 2L98 50 50 98 2 50 50 2z" fill="none" stroke="currentColor" strokeWidth="4" />}
+                      {companyValue.shape === 'hexagon' && <path d="M86.6 25L50 2l-36.6 23v46L50 98l36.6-23V25z" fill="none" stroke="currentColor" strokeWidth="4" />}
+                      {companyValue.shape === 'cross' && <path d="M50 10L60 40h30l-25 18 9 30-24-18-24 18 9-30-25-18h30z" transform="scale(0.9) translate(5, 5)" fill="none" stroke="currentColor" strokeWidth="4" />}
+                    </svg>
+                    <span className="text-xl font-bold text-foreground font-sans text-center break-words px-4">
+                        {companyValue.name || 'Your Co.'}
+                    </span>
+                   </div>
+                </div>
+              </div>
+            </div>
+          );
+      case 'text-input':
+        return (
+          <Input value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />
         );
       
       case 'textarea':
@@ -380,7 +439,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 onChange={(e) => handlePitchChange('need', e.target.value)}
             />
             <div className="flex flex-wrap items-baseline gap-x-2">
-                the <span className="font-semibold">{answers['company_name'] || '[Your Company]'}</span> is a
+                the <span className="font-semibold">{answers['company_name']?.name || '[Your Company]'}</span> is a
                 <Input
                     className="inline-flex w-auto flex-1"
                     placeholder="product category"
@@ -472,7 +531,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (key === 'company_name') {
       return (
         <p className="text-sm text-muted-foreground text-center">
-            Your company name will appear here as a logo.
+            Pick a shape and enter your company name to see a logo preview.
         </p>
       );
     }
@@ -605,3 +664,5 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     </div>
   );
 }
+
+    
