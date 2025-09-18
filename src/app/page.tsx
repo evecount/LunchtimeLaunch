@@ -128,9 +128,13 @@ export default function Home() {
                     <h3 className="font-bold text-lg text-accent">2. Timed Exercise</h3>
                     <p className="text-muted-foreground">A 50-minute timer keeps you focused and on track.</p>
                 </div>
-                <div>
+                <div className="mb-6">
                     <h3 className="font-bold text-lg text-accent">3. Instant Business Plan</h3>
                     <p className="text-muted-foreground">Generate a professional Lean Canvas and a shareable pitch document.</p>
+                </div>
+                 <div>
+                    <h3 className="font-bold text-lg text-accent">Ready to Build Your App?</h3>
+                    <p className="text-muted-foreground">Once your business plan is solid, Motion and Still can help bring your vision to life. We specialize in getting apps to market, fast.</p>
                 </div>
             </div>
         </div>
