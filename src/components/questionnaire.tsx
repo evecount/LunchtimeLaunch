@@ -34,7 +34,7 @@ const questions = [
     {
         key: 'customerSegments',
         title: '5. Customer Segments & Persona',
-        description: 'Who is your ideal customer? Define their persona and where they get their information.',
+        description: 'Defining your target audience is the first step to building a successful product. Who is your ideal customer? Define their persona and where they get their information.',
         type: 'persona-and-channels',
         options: {
             personaName: 'Give your persona a name (e.g., "Eco-Conscious Emily" or "Busy Mom Maria")',
@@ -49,14 +49,14 @@ const questions = [
     {
         key: 'unique_value_proposition',
         title: '6. Unique Value Proposition',
-        description: 'Complete the following elevator pitch to define your unique value proposition.',
+        description: 'Your value proposition is a clear, compelling statement that explains why a customer should choose your product. Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
     },
-    { key: 'solution', title: '7. Solution', description: 'How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
+    { key: 'solution', title: '7. Solution', description: 'Clearly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
         title: '8. Startup Capital',
-        description: 'Fill out this template to outline your startup costs. Consider both one-time and monthly expenses.',
+        description: 'Understanding your startup costs is essential for financial planning and securing funding. Fill out this template to outline your startup costs. Consider both one-time and monthly expenses.',
         type: 'template-input',
         template: {
             'Initial One-Time Costs': [
@@ -72,22 +72,22 @@ const questions = [
             ]
         }
     },
-    { key: 'cost_of_sale', title: '9. Cost of Sale', description: 'For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
-    { key: 'profit_per_unit', title: '10. Profitability per Unit', description: 'Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
-    { key: 'channels', title: '11. Channels', description: 'How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
-    { key: 'revenueStreams', title: '12. Revenue Streams', description: 'How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
-    { key: 'costStructure', title: '13. Cost Structure', description: 'What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
+    { key: 'cost_of_sale', title: '9. Cost of Sale', description: 'This helps you understand the direct costs associated with each sale, which is crucial for pricing and profitability analysis. For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
+    { key: 'profit_per_unit', title: '10. Profitability per Unit', description: 'This metric is the key to your long-term profitability and sustainability. Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
+    { key: 'channels', title: '11. Channels', description: 'Your channels are how you will get your product into the hands of your customers. How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
+    { key: 'revenueStreams', title: '12. Revenue Streams', description: 'This defines how your business will generate income and is the lifeblood of your company. How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
+    { key: 'costStructure', title: '13. Cost Structure', description: 'This outlines all the costs and expenses your business will incur while operating. What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
     {
         key: 'key_metrics',
         title: '14. Key Metrics & Success',
-        description: 'What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
+        description: 'Tracking the right metrics is how you measure progress and make informed decisions. What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
         type: 'metrics-and-success',
         options: {
             keyMetrics: ['Customer Acquisition Cost (CAC)', 'Customer LifetimeValue (CLV)', 'Monthly Recurring Revenue (MRR)', 'Churn Rate', 'Conversion Rate'],
             successLookLike: ['Financial stability', 'A strong, engaged community', 'Recognition as a market leader', 'Personal fulfillment and work-life balance']
         }
     },
-    { key: 'unfair_advantage', title: '15. Unfair Advantage', description: 'What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
+    { key: 'unfair_advantage', title: '15. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
 ];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
