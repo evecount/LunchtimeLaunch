@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Wand2, Loader2, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Rocket, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap, Sprout } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
-import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction, refineSolutionAction } from '@/lib/actions';
+import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction, refineSolutionAction, generateUvpSuggestionsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -203,6 +203,13 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
+  const getExistingAnswers = (excludeKey: string) => {
+    return Object.entries(answers)
+        .filter(([key, value]) => value && key !== excludeKey)
+        .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+        .join('\n');
+  }
+
   const handleAIAction = async (field: string, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors' | 'refineSolution') => {
     const stateKey = field;
     setLoadingStates(prev => ({ ...prev, [stateKey]: true }));
@@ -210,10 +217,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
     try {
       let result;
-      const existingAnswers = Object.entries(answers)
-          .filter(([key, value]) => value && key !== stateKey)
-          .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
-          .join('\n');
+      const existingAnswers = getExistingAnswers(stateKey);
 
       if (action === 'refine' && stateKey === 'customerSegments') {
         const personaDescription = typeof currentAnswer === 'object' ? currentAnswer.description : currentAnswer;
@@ -306,23 +310,43 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     const { key, type, title, description, options } = question;
     let value = answers[key] || {};
 
-    // Pre-fill logic for elevator pitch
-    if (key === 'uniqueValueProposition' && !value.target && !value.need && !value.category && !value.benefit) {
-        const customerPersona = answers['customerSegments'] || {};
-        const problem = answers['problem'] || {};
-        const company = answers['company_name'] || {};
-        const competitors = answers['competitors'] || {};
-        
-        value = {
-            target: customerPersona.name || '',
-            need: '', // This one is harder to auto-fill, left for user
-            category: problem.type || '',
-            benefit: '', // Also subjective, left for user
-            competitor: competitors.analysis?.competitors?.[0]?.name || '',
-            differentiator: '', // Also subjective
-        };
-        // Update state without saving immediately to let user edit
-        answers[key] = value;
+    if (key === 'uniqueValueProposition') {
+        if (!value.target && !value.need && !value.category && !value.benefit) {
+            const customerPersona = answers['customerSegments'] || {};
+            const problem = answers['problem'] || {};
+            const company = answers['company_name'] || {};
+            const competitors = answers['competitors'] || {};
+
+            value = {
+                target: customerPersona.name || '',
+                need: '', 
+                category: problem.type || '',
+                benefit: '', 
+                competitor: competitors.analysis?.competitors?.[0]?.name || '',
+                differentiator: '',
+            };
+            answers[key] = value;
+        }
+
+        useEffect(() => {
+            const pitchValue = answers['uniqueValueProposition'] || {};
+            if (isInitialized && (!pitchValue.benefit || !pitchValue.differentiator)) {
+                const fetchUvpSuggestions = async () => {
+                    const existingAnswers = getExistingAnswers('uniqueValueProposition');
+                    const result = await generateUvpSuggestionsAction({ existingAnswers });
+                    if (result.success && result.data) {
+                        const newPitchValue = {
+                            ...pitchValue,
+                            benefit: pitchValue.benefit || result.data.keyBenefit,
+                            differentiator: pitchValue.differentiator || result.data.keyDifferentiator,
+                        };
+                        handleAnswerChange('uniqueValueProposition', newPitchValue);
+                        saveAnswer('uniqueValueProposition', newPitchValue);
+                    }
+                };
+                fetchUvpSuggestions();
+            }
+        }, [isInitialized]);
     }
 
 
@@ -597,7 +621,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         );
 
       case 'elevator-pitch':
-        const pitchValue = value; // Use the value from the pre-fill logic
+        const pitchValue = value;
         const handlePitchChange = (field: string, fieldValue: string) => {
           const newPitch = { ...pitchValue, [field]: fieldValue };
           handleAnswerChange(key, newPitch);
@@ -608,7 +632,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             <div className="flex flex-wrap items-baseline gap-x-2">
               For
               <Input
-                className="inline-block w-auto flex-1"
+                className="w-auto flex-1"
                 placeholder="target customer"
                 value={pitchValue.target || ''}
                 onChange={(e) => handlePitchChange('target', e.target.value)}
@@ -623,7 +647,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             <div className="flex flex-wrap items-baseline gap-x-2">
                 the <span className="font-semibold">{answers['company_name']?.name || '[Your Company]'}</span> is a
                 <Input
-                    className="inline-block w-auto flex-1"
+                    className="w-auto flex-1"
                     placeholder="product category"
                     value={pitchValue.category || ''}
                     onChange={(e) => handlePitchChange('category', e.target.value)}
@@ -641,7 +665,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             <div className="flex flex-wrap items-baseline gap-x-2">
               Unlike
               <Input
-                className="inline-block w-auto flex-1"
+                className="w-auto flex-1"
                 placeholder="competitor"
                 value={pitchValue.competitor || ''}
                 onChange={(e) => handlePitchChange('competitor', e.target.value)}
@@ -782,6 +806,14 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           Refine Persona
         </Button>
       );
+    }
+    
+    if (key === 'uniqueValueProposition') {
+        return (
+            <p className="text-sm text-muted-foreground text-center">
+                Launch Bestie is using its common sense to pre-fill your elevator pitch based on your previous answers.
+            </p>
+        );
     }
 
     if (key === 'solution') {

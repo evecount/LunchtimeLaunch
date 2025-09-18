@@ -5,6 +5,7 @@ import { researchMarketRates } from '@/ai/flows/research-market-rates';
 import { analyzeStartupCosts } from '@/ai/flows/analyze-startup-costs';
 import { researchCompetitors } from '@/ai/flows/research-competitors';
 import { refineSolution } from '@/ai/flows/refine-solution';
+import { generateUvpSuggestions } from '@/ai/flows/generate-uvp-suggestions';
 import { z } from 'zod';
 
 const refinePersonaSchema = z.object({
@@ -83,5 +84,20 @@ export async function refineSolutionAction(input: z.infer<typeof refineSolutionS
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to refine solution.' };
+    }
+}
+
+const generateUvpSuggestionsSchema = z.object({
+    existingAnswers: z.string(),
+});
+
+export async function generateUvpSuggestionsAction(input: z.infer<typeof generateUvpSuggestionsSchema>) {
+    try {
+        const validatedInput = generateUvpSuggestionsSchema.parse(input);
+        const result = await generateUvpSuggestions(validatedInput);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to generate UVP suggestions.' };
     }
 }

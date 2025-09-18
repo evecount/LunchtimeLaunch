@@ -6,3 +6,4 @@ import '@/ai/flows/refine-customer-persona.ts';
 import '@/ai/flows/analyze-startup-costs.ts';
 import '@/ai/flows/research-competitors.ts';
 import '@/ai/flows/refine-solution.ts';
+import '@/ai/flows/generate-uvp-suggestions.ts';
