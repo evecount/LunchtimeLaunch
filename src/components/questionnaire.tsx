@@ -8,13 +8,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2, PartyPopper, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Rocket, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap, Sprout } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Wand2, Loader2, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Rocket, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap, Sprout } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
 import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { Switch } from '@/components/ui/switch';
 
@@ -358,6 +357,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         const handleCompetitorChange = (field: string, fieldValue: string) => {
             const newValue = { ...competitorValue, [field]: fieldValue };
             handleAnswerChange(key, newValue);
+            saveAnswer(key, newValue);
         };
         return (
             <div className="space-y-4">
@@ -771,7 +771,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                   <CardTitle className="text-lg flex items-center gap-2">
                       <Wand2 className="h-5 w-5 text-primary" />
                       Launch Bestie
-                  </Title>
+                  </CardTitle>
               </CardHeader>
               <CardContent>
                   <p className="text-sm text-muted-foreground mb-4">
