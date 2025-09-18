@@ -119,6 +119,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   };
 
   const saveAnswer = (key: string, value: any) => {
+    if (key === 'uniqueValueProposition' && typeof value === 'object') {
+        const fullPitch = `For ${value.target || '[target customer]'} who ${value.need || '[statement of need]'}, the ${answers['company_name'] || '[product name]'} is a ${value.category || '[product category]'} that ${value.benefit || '[statement of key benefit]'}. Unlike ${value.competitor || '[competitor]'}, our product ${value.differentiator || '[key differentiator]'}.`;
+        updateField('uniqueValueProposition', fullPitch);
+    }
     const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
     updateField(key as any, valueToStore);
   };
@@ -332,11 +336,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         );
 
       case 'elevator-pitch':
-        const pitchValue = typeof value === 'string' ? {} : value;
+        const pitchValue = answers[key] || {};
         const handlePitchChange = (field: string, fieldValue: string) => {
           const newPitch = { ...pitchValue, [field]: fieldValue };
-          const fullPitch = `For ${newPitch.target || '[target customer]'} who ${newPitch.need || '[statement of need]'}, the ${answers['company_name'] || '[product name]'} is a ${newPitch.category || '[product category]'} that ${newPitch.benefit || '[statement of key benefit]'}. Unlike ${newPitch.competitor || '[competitor]'}, our product ${newPitch.differentiator || '[key differentiator]'}.`;
-          handleAnswerChange(key, fullPitch);
+          handleAnswerChange(key, newPitch);
         };
         return (
           <div className="space-y-4 text-base">
