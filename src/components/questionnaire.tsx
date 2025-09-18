@@ -31,7 +31,7 @@ const questions = [
         }
     },
     {
-        key: 'customer_segments',
+        key: 'customerSegments',
         title: '4. Customer Segments & Persona',
         description: 'Who is your ideal customer? Define their persona and where they get their information.',
         type: 'persona-and-channels',
@@ -74,8 +74,8 @@ const questions = [
     { key: 'cost_of_sale', title: '8. Cost of Sale', description: 'For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
     { key: 'profit_per_unit', title: '9. Profitability per Unit', description: 'Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
     { key: 'channels', title: '10. Channels', description: 'How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
-    { key: 'revenue_streams', title: '11. Revenue Streams', description: 'How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
-    { key: 'cost_structure', title: '12. Cost Structure', description: 'What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
+    { key: 'revenueStreams', title: '11. Revenue Streams', description: 'How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
+    { key: 'costStructure', title: '12. Cost Structure', description: 'What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
     {
         key: 'key_metrics',
         title: '13. Key Metrics & Success',
@@ -140,6 +140,64 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       setCurrentQuestionIndex(currentQuestionIndex - 1);
     } else {
         onBack();
+    }
+  };
+
+  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research') => {
+    setLoadingStates(prev => ({ ...prev, [field]: true }));
+    const currentAnswer = answers[field];
+
+    try {
+      let result;
+      if (action === 'refine' && field === 'customerSegments') {
+        const existingAnswers = Object.entries(answers)
+          .filter(([key, value]) => key !== 'customerSegments' && value)
+          .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+          .join('\n');
+        
+        const personaDescription = typeof currentAnswer === 'object' ? currentAnswer.description : currentAnswer;
+
+        result = await refinePersonaAction({
+          customerPersona: personaDescription,
+          existingAnswers,
+        });
+
+        if (result.success && result.data?.refinedPersona) {
+          const refinedAnswer = {
+            ...(typeof currentAnswer === 'object' ? currentAnswer : {}),
+            description: result.data.refinedPersona
+          };
+          handleAnswerChange('customerSegments', refinedAnswer);
+          toast({ title: "Launch Bestie refined your persona!" });
+        } else {
+          throw new Error(result.error || 'Failed to get a response from the AI.');
+        }
+
+      } else if (action === 'research' && (field === 'costStructure' || field === 'revenueStreams')) {
+        if (!currentAnswer) {
+            toast({ title: "Please enter a cost or revenue item to research.", variant: 'destructive' });
+            return;
+        }
+        result = await researchMarketRateAction({
+            businessExpense: currentAnswer
+        });
+
+        if (result.success && result.data?.marketRateEstimate) {
+            const updatedValue = `${currentAnswer}\n\n**Market Rate Research:**\n${result.data.marketRateEstimate}`;
+            handleAnswerChange(field, updatedValue);
+            toast({ title: 'Launch Bestie finished the research!' });
+        } else {
+            throw new Error(result.error || 'Failed to get a response from the AI.');
+        }
+      }
+    } catch (error: any) {
+      toast({
+        title: 'AI Action Failed',
+        description: error.message || 'An unexpected error occurred.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoadingStates(prev => ({ ...prev, [field]: false }));
     }
   };
 
@@ -262,6 +320,45 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
+  const renderAIHelper = (question: typeof questions[0]) => {
+    const { key } = question;
+    const isLoading = loadingStates[key];
+
+    if (key === 'customerSegments') {
+      return (
+        <Button 
+          variant="outline" 
+          className="w-full"
+          onClick={() => handleAIAction('customerSegments', 'refine')}
+          disabled={isLoading}
+        >
+          {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          Refine Persona
+        </Button>
+      );
+    }
+    
+    if (key === 'costStructure' || key === 'revenueStreams') {
+      return (
+        <Button 
+          variant="outline" 
+          className="w-full"
+          onClick={() => handleAIAction(key as any, 'research')}
+          disabled={isLoading}
+        >
+          {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          Research Rates
+        </Button>
+      );
+    }
+
+    return (
+        <p className="text-sm text-muted-foreground text-center">
+            Launch Bestie is thinking... Ask a question on another step!
+        </p>
+    );
+  };
+
   if (!isInitialized) {
     return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
@@ -325,7 +422,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                   <p className="text-sm text-muted-foreground mb-4">
                       Stuck? Your Launch Bestie is here to help you refine your ideas.
                   </p>
-                  <Button variant="outline" className="w-full" disabled>AI Features Coming Soon</Button>
+                  {renderAIHelper(currentQuestion)}
               </CardContent>
           </Card>
         </aside>
