@@ -38,6 +38,7 @@ export function LeanCanvas({ data }: LeanCanvasProps) {
       <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
          <CanvasBox section={LEAN_CANVAS_SECTIONS[4]} content={data.unfairAdvantage} className="lg:col-span-1"/>
          <CanvasBox section={LEAN_CANVAS_SECTIONS[2]} content={data.keyMetrics} className="lg:col-span-1" />
+         <CanvasBox section={LEAN_CANVAS_SECTIONS[9]} content={data.supportingDocuments} className="lg:col-span-2" />
       </div>
       
        <div className="sm:col-span-2 lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 gap-4">

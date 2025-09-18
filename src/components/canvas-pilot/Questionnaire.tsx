@@ -4,12 +4,13 @@ import React, { useState, useTransition } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { LEAN_CANVAS_SECTIONS } from '@/lib/constants';
 import type { LeanCanvasData, CanvasSectionId } from '@/lib/types';
 import { refinePersonaAction } from '@/lib/actions';
-import { Wand2, Loader2, Sparkles } from 'lucide-react';
+import { Wand2, Loader2, Sparkles, Upload } from 'lucide-react';
 import { MarketRateTool } from './MarketRateTool';
 
 interface QuestionnaireProps {
@@ -63,6 +64,14 @@ export function Questionnaire({ data, updateField }: QuestionnaireProps) {
     updateField(field, newText);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      updateField('supportingDocuments', file.name);
+    }
+  };
+
+
   return (
     <>
       <Accordion type="single" collapsible className="w-full" defaultValue="problem">
@@ -73,12 +82,33 @@ export function Questionnaire({ data, updateField }: QuestionnaireProps) {
             </AccordionTrigger>
             <AccordionContent className="space-y-4">
               <p className="text-muted-foreground">{section.question}</p>
-              <Textarea
-                value={data[section.id]}
-                onChange={e => updateField(section.id, e.target.value)}
-                placeholder={`Enter details for ${section.title}...`}
-                className="min-h-[120px] text-base"
-              />
+              {section.id === 'supportingDocuments' ? (
+                <div>
+                   <label htmlFor="file-upload" className="flex items-center gap-2 cursor-pointer text-sm font-medium text-primary hover:underline">
+                      <Upload className="h-4 w-4" />
+                      {data.supportingDocuments ? `Selected: ${data.supportingDocuments}` : 'Upload a file'}
+                  </label>
+                  <Input 
+                    id="file-upload"
+                    type="file" 
+                    onChange={handleFileChange}
+                    className="sr-only"
+                    accept=".pdf,.doc,.docx,.txt,.md"
+                  />
+                  {data.supportingDocuments && (
+                    <Button variant="link" size="sm" className="px-0 h-auto text-destructive" onClick={() => updateField('supportingDocuments', '')}>
+                      Remove
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <Textarea
+                  value={data[section.id]}
+                  onChange={e => updateField(section.id, e.target.value)}
+                  placeholder={`Enter details for ${section.title}...`}
+                  className="min-h-[120px] text-base"
+                />
+              )}
               {section.id === 'customerSegments' && (
                 <Button variant="outline" onClick={handleRefinePersona} disabled={isRefining}>
                   {isRefining ? (

@@ -9,7 +9,8 @@ export type CanvasSectionId =
   | 'channels'
   | 'customerSegments'
   | 'costStructure'
-  | 'revenueStreams';
+  | 'revenueStreams'
+  | 'supportingDocuments';
 
 export type LeanCanvasData = Record<CanvasSectionId, string>;
 

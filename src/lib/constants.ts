@@ -9,6 +9,7 @@ import {
   Users,
   BadgeDollarSign,
   TrendingUp,
+  FileText,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -66,5 +67,11 @@ export const LEAN_CANVAS_SECTIONS: CanvasSection[] = [
     title: 'Revenue Streams',
     question: 'How will you make money?',
     icon: TrendingUp,
+  },
+  {
+    id: 'supportingDocuments',
+    title: 'Supporting Documents',
+    question: 'Upload any relevant documents for your business plan (e.g., PDFs, Word documents).',
+    icon: FileText,
   },
 ];
