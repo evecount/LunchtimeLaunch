@@ -166,31 +166,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         .join('\n');
   }
 
-  useEffect(() => {
-    if (isInitialized && currentQuestion.key === 'uniqueValueProposition') {
-        const pitchValue = answers['uniqueValueProposition'] || {};
-        if (!pitchValue.benefit || !pitchValue.differentiator || !pitchValue.need) {
-            const fetchUvpSuggestions = async () => {
-                const existingAnswers = getExistingAnswers('uniqueValueProposition');
-                const result = await generateUvpSuggestionsAction({ existingAnswers });
-                if (result.success && result.data) {
-                    const newPitchValue = {
-                        ...pitchValue,
-                        need: pitchValue.need || result.data.statementOfNeed,
-                        benefit: pitchValue.benefit || result.data.keyBenefit,
-                        differentiator: pitchValue.differentiator || result.data.keyDifferentiator,
-                    };
-                    handleAnswerChange('uniqueValueProposition', newPitchValue);
-                    saveAnswer('uniqueValueProposition', newPitchValue);
-                }
-            };
-            fetchUvpSuggestions();
-        }
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isInitialized, currentQuestionIndex]);
-
-
   const handleAnswerChange = (key: string, value: any) => {
     setAnswers(prev => ({ ...prev, [key]: value }));
   };
@@ -817,7 +792,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (key === 'uniqueValueProposition') {
         return (
             <p className="text-sm text-muted-foreground text-center">
-                Launch Bestie is using its common sense to pre-fill your elevator pitch based on your previous answers.
+                Launch Bestie is thinking... Ask a question on another step!
             </p>
         );
     }
