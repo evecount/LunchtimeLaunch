@@ -285,7 +285,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         );
 
     case 'persona-and-channels':
-        // A bit complex, needs its own handling for multiple fields
         const personaValue = value || {};
         const handlePersonaChange = (field: string, fieldValue: any) => {
             handleAnswerChange(key, { ...personaValue, [field]: fieldValue });
@@ -295,6 +294,12 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
              const newValues = checked ? [...currentValues, option] : currentValues.filter((v: string) => v !== option);
              handlePersonaChange(field, newValues);
         };
+        const handleSingleSelect = (field: string, selectedValue: string) => {
+          handlePersonaChange(field, selectedValue);
+        };
+
+        const singleSelectFields = ['Who will use your product or service?', 'lifeStage', 'lifestyle', 'values', 'disposableIncome'];
+
 
         return (
             <div className="space-y-6">
@@ -303,14 +308,25 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 {Object.entries(options).filter(([k]) => k !== 'personaName').map(([k, opts]: [string, any]) => (
                     <div key={k}>
                         <Label className="font-semibold capitalize">{k.replace(/([A-Z])/g, ' $1')}</Label>
-                        <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {opts.map((opt: string) => (
-                           <div key={opt} className="flex items-center space-x-2">
-                             <Checkbox id={`${key}-${k}-${opt}`} checked={(personaValue[k] || []).includes(opt)} onCheckedChange={checked => handleMultiSelect(k, opt, checked)} />
-                             <Label htmlFor={`${key}-${k}-${opt}`}>{opt}</Label>
-                           </div>
-                        ))}
-                        </div>
+                        {singleSelectFields.includes(k) ? (
+                            <RadioGroup value={personaValue[k]} onValueChange={val => handleSingleSelect(k, val)} className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {opts.map((opt: string) => (
+                                   <div key={opt} className="flex items-center space-x-2">
+                                     <RadioGroupItem value={opt} id={`${key}-${k}-${opt}`} />
+                                     <Label htmlFor={`${key}-${k}-${opt}`}>{opt}</Label>
+                                   </div>
+                                ))}
+                            </RadioGroup>
+                        ) : (
+                            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {opts.map((opt: string) => (
+                               <div key={opt} className="flex items-center space-x-2">
+                                 <Checkbox id={`${key}-${k}-${opt}`} checked={(personaValue[k] || []).includes(opt)} onCheckedChange={checked => handleMultiSelect(k, opt, checked)} />
+                                 <Label htmlFor={`${key}-${k}-${opt}`}>{opt}</Label>
+                               </div>
+                            ))}
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>
@@ -431,5 +447,3 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     </div>
   );
 }
-
-    
