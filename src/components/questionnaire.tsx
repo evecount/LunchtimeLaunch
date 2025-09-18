@@ -28,7 +28,7 @@ const questions = [
             type: ['Product', 'Service'],
             personalMotivations: ['I want to earn extra money', 'It\'s a passive income model', 'It\'s a way to quit my job', 'I want to be my own boss and have more flexibility', 'I enjoy it', 'I have been thinking about it for a while'],
             productDifferentiators: ['Time-saving', 'Cost-saving', 'Eco-friendly', 'Health-focused', 'Unique quality', 'Community-building', 'Superior Customer Service', 'Ease of Use', 'Brand Story', 'Exclusive Features', 'Marketing Strategy', 'Locally-focused', 'Packaging', 'Skilled Founder / Domain Expertise'],
-            special: ['Have you done in-depth market research?', 'Have you considered questions a VC would ask?', 'Have you considered how much funding you would need?']
+            special: ['Have you done in-depth market research?', 'Have you considered questions a VC would ask?', 'Have you considered how much funding you would need?', 'Have you considered the business life cycle of your product or service?']
         }
     },
     {
