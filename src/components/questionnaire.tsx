@@ -56,7 +56,7 @@ const questions = [
         description: 'Your value proposition is a clear, compelling statement that explains why a customer should choose your product. Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
     },
-    { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors?', type: 'textarea' },
+    { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors? Specify a geographic region to narrow your search.', type: 'textarea_with_input' },
     { key: 'solution', title: '8. Solution', description: 'Clear-ly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
@@ -120,6 +120,11 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 shape: data.logo_shape || 'circle',
                 textInside: data.logo_text_inside ? JSON.parse(data.logo_text_inside) : false,
             };
+        } else if (q.key === 'competitors') {
+            initialAnswers[q.key] = {
+                competitors: data.competitors || '',
+                geographic_region: data.geographic_region || '',
+            };
         } else {
             const storedValue = data[q.key as keyof typeof data];
             if (storedValue) {
@@ -147,6 +152,9 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       updateField('company_name', value.name);
       updateField('logo_shape', value.shape);
       updateField('logo_text_inside', JSON.stringify(value.textInside));
+    } else if (key === 'competitors' && typeof value === 'object' && value !== null) {
+        updateField('competitors', value.competitors);
+        updateField('geographic_region', value.geographic_region);
     } else {
       const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
       updateField(key as any, valueToStore);
@@ -174,9 +182,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
-    setLoadingStates(prev => ({ ...prev, [field]: true }));
-    const currentAnswer = answers[field as keyof typeof answers];
+  const handleAIAction = async (field: keyof typeof data | 'competitors_region', action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
+    const stateKey = field === 'competitors_region' ? 'competitors' : field;
+    setLoadingStates(prev => ({ ...prev, [stateKey]: true }));
+    const currentAnswer = answers[stateKey as keyof typeof answers];
 
     try {
       let result;
@@ -185,7 +194,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
           .join('\n');
 
-      if (action === 'refine' && field === 'customerSegments') {
+      if (action === 'refine' && stateKey === 'customerSegments') {
         const personaDescription = typeof currentAnswer === 'object' ? currentAnswer.description : currentAnswer;
 
         result = await refinePersonaAction({
@@ -204,9 +213,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           throw new Error(result.error || 'Failed to get a response from the AI.');
         }
 
-      } else if (action === 'research' && (field === 'costStructure' || field === 'revenueStreams')) {
+      } else if (action === 'research' && (stateKey === 'costStructure' || stateKey === 'revenueStreams')) {
         if (!currentAnswer) {
             toast({ title: "Please enter a cost or revenue item to research.", variant: 'destructive' });
+            setLoadingStates(prev => ({ ...prev, [stateKey]: false }));
             return;
         }
         result = await researchMarketRateAction({
@@ -215,24 +225,27 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
         if (result.success && result.data?.marketRateEstimate) {
             const updatedValue = `${currentAnswer}\n\n**Market Rate Research:**\n${result.data.marketRateEstimate}`;
-            handleAnswerChange(field, updatedValue);
+            handleAnswerChange(stateKey, updatedValue);
             toast({ title: 'Launch Bestie finished the research!' });
         } else {
             throw new Error(result.error || 'Failed to get a response from the AI.');
         }
-      } else if (action === 'analyzeCosts' && field === 'startup_capital') {
+      } else if (action === 'analyzeCosts' && stateKey === 'startup_capital') {
           result = await analyzeStartupCostsAction({ businessInfo: existingAnswers });
           if (result.success && result.data) {
-              handleAnswerChange(field, result.data);
+              handleAnswerChange(stateKey, result.data);
               toast({ title: "Startup cost analysis complete!" });
           } else {
               throw new Error(result.error || 'Failed to analyze startup costs.');
           }
-      } else if (action === 'researchCompetitors' && field === 'competitors') {
-          result = await researchCompetitorsAction({ businessInfo: existingAnswers });
+      } else if (action === 'researchCompetitors' && stateKey === 'competitors') {
+          result = await researchCompetitorsAction({ 
+              businessInfo: existingAnswers,
+              geographicRegion: currentAnswer.geographic_region
+          });
           if (result.success && result.data) {
               const competitorText = result.data.competitors.map(c => `**${c.name}**\n${c.description}`).join('\n\n');
-              handleAnswerChange(field, competitorText);
+              handleAnswerChange(stateKey, {...currentAnswer, competitors: competitorText});
               toast({ title: "Competitor research complete!" });
           } else {
               throw new Error(result.error || 'Failed to research competitors.');
@@ -245,12 +258,12 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         variant: 'destructive',
       });
     } finally {
-      setLoadingStates(prev => ({ ...prev, [field as string]: false }));
+      setLoadingStates(prev => ({ ...prev, [stateKey as string]: false }));
     }
   };
 
   const renderQuestion = (question: typeof questions[0]) => {
-    const { key, type, title, description, options, template } = question;
+    const { key, type, title, description, options } = question;
     const value = answers[key] || {};
 
     switch (type) {
@@ -258,6 +271,11 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           const companyValue = answers[key] || { name: '', shape: 'circle', textInside: false };
           const handleCompanyValueChange = (field: string, fieldValue: any) => {
             const newValue = { ...companyValue, [field]: fieldValue };
+            if(field === 'textInside' && fieldValue === true){
+                if(!SHAPES_WITH_TEXT_INSIDE.includes(newValue.shape)){
+                    newValue.shape = 'circle';
+                }
+            }
             handleAnswerChange(key, newValue);
             saveAnswer(key, newValue);
           };
@@ -334,6 +352,28 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       
       case 'textarea':
         return <Textarea value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} rows={6} />;
+
+      case 'textarea_with_input':
+        const competitorValue = answers[key] || { competitors: '', geographic_region: '' };
+        const handleCompetitorChange = (field: string, fieldValue: string) => {
+            const newValue = { ...competitorValue, [field]: fieldValue };
+            handleAnswerChange(key, newValue);
+        };
+        return (
+            <div className="space-y-4">
+                <Textarea 
+                    value={competitorValue.competitors || ''} 
+                    onChange={e => handleCompetitorChange('competitors', e.target.value)} 
+                    placeholder="List your main competitors here." 
+                    rows={6} 
+                />
+                <Input 
+                    value={competitorValue.geographic_region || ''} 
+                    onChange={e => handleCompetitorChange('geographic_region', e.target.value)} 
+                    placeholder="Geographic region (e.g. 'global', 'USA', 'San Francisco')" 
+                />
+            </div>
+        );
 
       case 'radio-and-checkboxes':
         return (
@@ -558,6 +598,48 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         );
 
 
+      case 'metrics-and-success':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label className="font-semibold">Key Metrics</Label>
+              <div className="mt-2 space-y-2">
+                {options.keyMetrics.map((opt: string) => (
+                  <div key={opt} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`${key}-metric-${opt}`}
+                      checked={value?.keyMetrics?.includes(opt)}
+                      onCheckedChange={checked => {
+                        const newMetrics = checked ? [...(value?.keyMetrics || []), opt] : (value?.keyMetrics || []).filter((m: string) => m !== opt);
+                        handleAnswerChange(key, { ...value, keyMetrics: newMetrics });
+                      }}
+                    />
+                    <Label htmlFor={`${key}-metric-${opt}`}>{opt}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label className="font-semibold">What does success look like in one year?</Label>
+              <div className="mt-2 space-y-2">
+                {options.successLookLike.map((opt: string) => (
+                  <div key={opt} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`${key}-success-${opt}`}
+                      checked={value?.successLookLike?.includes(opt)}
+                      onCheckedChange={checked => {
+                        const newSuccess = checked ? [...(value?.successLookLike || []), opt] : (value?.successLookLike || []).filter((m: string) => m !== opt);
+                        handleAnswerChange(key, { ...value, successLookLike: newSuccess });
+                      }}
+                    />
+                    <Label htmlFor={`${key}-success-${opt}`}>{opt}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
       default:
         return <p>Question type not implemented yet.</p>;
     }
@@ -608,10 +690,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         <Button
           variant="outline"
           className="w-full"
-          onClick={() => handleAIAction('competitors', 'researchCompetitors')}
-          disabled={isLoading}
+          onClick={() => handleAIAction('competitors_region', 'researchCompetitors')}
+          disabled={loadingStates['competitors']}
         >
-          {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          {loadingStates['competitors'] ? <Loader2 className="animate-spin" /> : <Wand2 />}
           Help me find them
         </Button>
       );
@@ -689,7 +771,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                   <CardTitle className="text-lg flex items-center gap-2">
                       <Wand2 className="h-5 w-5 text-primary" />
                       Launch Bestie
-                  </CardTitle>
+                  </Title>
               </CardHeader>
               <CardContent>
                   <p className="text-sm text-muted-foreground mb-4">
@@ -703,5 +785,3 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     </div>
   );
 }
-
-    

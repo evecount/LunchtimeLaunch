@@ -54,6 +54,7 @@ export async function analyzeStartupCostsAction(input: z.infer<typeof analyzeCos
 
 const researchCompetitorsSchema = z.object({
     businessInfo: z.string(),
+    geographicRegion: z.string().optional(),
 });
 
 export async function researchCompetitorsAction(input: z.infer<typeof researchCompetitorsSchema>) {

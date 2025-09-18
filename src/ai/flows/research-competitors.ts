@@ -15,6 +15,7 @@ const ResearchCompetitorsInputSchema = z.object({
   businessInfo: z
     .string()
     .describe('A summary of the business, including industry, product/service, and target customer.'),
+  geographicRegion: z.string().optional().describe('The geographic region to focus on for competitor research (e.g., city, country, or "global").'),
 });
 export type ResearchCompetitorsInput = z.infer<typeof ResearchCompetitorsInputSchema>;
 
@@ -36,7 +37,11 @@ const researchCompetitorsPrompt = ai.definePrompt({
   name: 'researchCompetitorsPrompt',
   input: {schema: ResearchCompetitorsInputSchema},
   output: {schema: ResearchCompetitorsOutputSchema},
-  prompt: `You are an expert market researcher. Based on the provided business information, identify the top 3-5 direct and indirect competitors. For each competitor, provide a brief description of their offering.
+  prompt: `You are an expert market researcher. Based on the provided business information, identify the top 3-5 direct and indirect competitors.
+{{#if geographicRegion}}
+Focus the research on the following geographic region: {{{geographicRegion}}}.
+{{/if}}
+For each competitor, provide a brief description of their offering.
 
 Business Information:
 {{{businessInfo}}}`,
