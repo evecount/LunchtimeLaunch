@@ -34,36 +34,16 @@ export async function analyzeStartupCosts(input: AnalyzeStartupCostsInput): Prom
   return analyzeStartupCostsFlow(input);
 }
 
-const startupCostAnalysisTool = ai.defineTool(
-    {
-      name: 'startupCostAnalysisTool',
-      description: 'Analyzes market and competitor data to estimate startup costs for a new business. Provides a rationale for each cost.',
-      inputSchema: AnalyzeStartupCostsInputSchema,
-      outputSchema: AnalyzeStartupCostsOutputSchema,
-    },
-    async (input) => {
-      // In a real-world scenario, this tool would use APIs to fetch live market data,
-      // competitor pricing, and industry benchmarks.
-      // For this example, we'll rely on the LLM's internal knowledge,
-      // prompted to act as if it's performing this analysis.
-      return { oneTimeCosts: [], monthlyRecurringCosts: [] }; // This is a placeholder; the main logic is in the prompt.
-    }
-);
-
-
 const analyzeStartupCostsPrompt = ai.definePrompt({
   name: 'analyzeStartupCostsPrompt',
   input: {schema: AnalyzeStartupCostsInputSchema},
   output: {schema: AnalyzeStartupCostsOutputSchema},
-  tools: [startupCostAnalysisTool],
   prompt: `You are an expert business intelligence (BI) analyst specializing in startup financial planning.
 
 Based on the provided business information, perform a market and competitor analysis to estimate the startup costs. Provide a detailed breakdown of one-time and monthly recurring costs. For each cost item, provide a realistic estimate and a clear rationale.
 
 Business Information:
-{{{businessInfo}}}
-
-Use the startupCostAnalysisTool to structure your output.`,
+{{{businessInfo}}}`,
 });
 
 const analyzeStartupCostsFlow = ai.defineFlow(
@@ -73,24 +53,10 @@ const analyzeStartupCostsFlow = ai.defineFlow(
     outputSchema: AnalyzeStartupCostsOutputSchema,
   },
   async (input) => {
-    const modelResponse = await analyzeStartupCostsPrompt(input);
+    const {output} = await analyzeStartupCostsPrompt(input);
     
-    // Check if the tool was used and extract the arguments.
-    const toolRequest = modelResponse.toolRequest('startupCostAnalysisTool');
-    if (toolRequest) {
-      // Although we have a dummy tool, we can simulate its output being the AI's direct structured output.
-      // In a more complex scenario, you'd call your tool's implementation here with toolRequest.input.
-      // For now, we assume the LLM is smart enough to populate the structure directly.
-      const toolOutput = modelResponse.output();
-      if(toolOutput) {
-        return toolOutput;
-      }
-    }
-    
-    // Fallback or if the model directly returns the structured data without explicit tool use call
-    const directOutput = modelResponse.output();
-    if (directOutput) {
-        return directOutput;
+    if (output) {
+        return output;
     }
 
     throw new Error('Failed to get a structured response from the AI.');
