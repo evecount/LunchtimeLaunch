@@ -38,7 +38,7 @@ const generateLogoFlow = ai.defineFlow(
       prompt: `Create a simple, modern, flat, vector-style logo for a company named '${businessName}'. The company is about '${businessDescription}'. The logo should be on a clean white background. Do not include any text in the logo.`,
     });
 
-    if (!media.url) {
+    if (!media?.url) {
       throw new Error('Failed to generate logo. No media URL returned.');
     }
 
