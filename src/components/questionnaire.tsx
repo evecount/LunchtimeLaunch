@@ -338,19 +338,18 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     let value = answers[key] || {};
 
     if (key === 'uniqueValueProposition') {
-        if (!value.target && !value.need && !value.category && !value.benefit) {
+        if (!value.target) {
             const customerPersona = answers['customerSegments'] || {};
             const problem = answers['problem'] || {};
-            const company = answers['company_name'] || {};
             const competitors = answers['competitors'] || {};
 
             value = {
                 target: customerPersona.name || '',
-                need: '', 
+                need: value.need || '', 
                 category: problem.type || '',
-                benefit: '', 
+                benefit: value.benefit || '', 
                 competitor: competitors.analysis?.competitors?.[0]?.name || '',
-                differentiator: '',
+                differentiator: value.differentiator || '',
             };
             answers[key] = value;
         }
