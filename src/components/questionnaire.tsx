@@ -42,7 +42,7 @@ const questions = [
             lifeStage: ['Student', 'Young Professional', 'New Parents', 'Busy Professionals', 'Empty Nesters', 'Retirees'],
             lifestyle: ['Health-Conscious', 'Eco-Friendly', 'Budget-Conscious', 'Luxury Shoppers', 'Tech Enthusiasts', 'Fitness Buffs', 'Foodies', 'Travelers', 'Homebodies', 'Minimalists', 'Gamers', 'Pet Lovers'],
             values: ['Family-Oriented', 'Community-Minded', 'Career-Driven', 'Environmentally-Conscious'],
-            motivations: ['To save time on chores', 'To create a healthier home', 'To save money in the long run', 'To find a community'],
+            disposableIncome: ['Low (budget-conscious)', 'Medium (comfortable)', 'High (affluent)'],
             contentChannels: ['Social Media (e.g., Instagram, TikTok)', 'Podcasts', 'YouTube', 'Blogs/Newsletters', 'Online Communities (e.g., Reddit, Facebook Groups)', 'Traditional Media (e.g., TV, magazines)', 'Events/Webinars']
         }
     },
