@@ -8,8 +8,28 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Wand2, Rocket } from 'lucide-react';
+import { ArrowLeft, Loader2, Wand2, Rocket, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Sprout, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap } from 'lucide-react';
 import { downloadMarkdown } from '@/lib/markdown';
+import { cn } from '@/lib/utils';
+
+const ICONS = [
+  { id: 'aperture', icon: <Aperture /> }, { id: 'atom', icon: <Atom /> }, { id: 'box', icon: <Box /> }, { id: 'briefcase', icon: <Briefcase /> },
+  { id: 'cloud', icon: <Cloud /> }, { id: 'code', icon: <Code /> }, { id: 'cog', icon: <Cog /> }, { id: 'compass', icon: <Compass /> },
+  { id: 'cpu', icon: <Cpu /> }, { id: 'crown', icon: <Crown /> }, { id: 'database', icon: <Database /> }, { id: 'feather', icon: <Feather /> },
+  { id: 'flag', icon: <Flag /> }, { id: 'flame', icon: <Flame /> }, { id: 'flower', icon: <Flower /> }, { id: 'globe', icon: <Globe /> },
+  { id: 'heart', icon: <Heart /> }, { id: 'key', icon: <Key /> }, { id: 'leaf', icon: <Leaf /> }, { id: 'life-buoy', icon: <LifeBuoy /> },
+  { id: 'lock', icon: <Lock /> }, { id: 'magnet', icon: <Magnet /> }, { id: 'moon', icon: <Moon /> }, { id: 'mountain', icon: <Mountain /> },
+  { id: 'palette', icon: <Palette /> }, { id: 'puzzle', icon: <Puzzle /> }, { id: 'rocket', icon: <Rocket /> }, { id: 'sprout', icon: <Sprout /> },
+  { id: 'star', icon: <Star /> }, { id: 'sun', icon: <Sun /> }, { id: 'toy-brick', icon: <ToyBrick /> }, { id: 'tree-pine', icon: <TreePine /> },
+  { id: 'trophy', icon: <Trophy /> }, { id: 'umbrella', icon: <Umbrella /> }, { id: 'wind', icon: <Wind /> }, { id: 'zap', icon: <Zap /> },
+];
+
+const SHAPES = [
+  { id: 'circle', icon: <Circle /> },
+  { id: 'square', icon: <Square /> },
+  { id: 'shield', icon: <Shield /> },
+  { id: 'diamond', icon: <Diamond /> },
+];
 
 export function LeanCanvas({ onBack }: { onBack: () => void }) {
   const { data, updateField, isInitialized } = useLeanCanvasStore();
@@ -78,6 +98,12 @@ export function LeanCanvas({ onBack }: { onBack: () => void }) {
     return <div>Loading Canvas...</div>;
   }
 
+  const logoShape = data.logo_shape || 'circle';
+  const textInside = data.logo_text_inside ? JSON.parse(data.logo_text_inside) : false;
+  const companyName = data.company_name || 'Your Co.';
+  const SelectedIcon = [...SHAPES, ...ICONS].find(s => s.id === logoShape)?.icon;
+
+
   return (
     <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
         <div className="flex justify-between items-center mb-6">
@@ -86,7 +112,25 @@ export function LeanCanvas({ onBack }: { onBack: () => void }) {
                 <ArrowLeft className="h-4 w-4" />
                 <span className="sr-only">Go Back</span>
               </Button>
-              <h1 className="text-3xl font-bold">Lean Canvas</h1>
+              <div className="flex items-center gap-4">
+                <div className={cn(
+                       "relative w-16 h-16 flex items-center justify-center text-foreground",
+                       !textInside && "flex-col"
+                   )}>
+                    {SelectedIcon && React.cloneElement(SelectedIcon, { className: 'h-12 w-12' })}
+                    {textInside && (
+                        <span className="absolute text-xs font-bold text-foreground font-sans text-center break-words max-w-full px-1">
+                            {companyName}
+                        </span>
+                    )}
+                    {!textInside && (
+                        <span className="text-sm font-bold text-foreground font-sans text-center break-words max-w-[6rem] mt-1">
+                            {companyName}
+                        </span>
+                   )}
+                </div>
+                <h1 className="text-3xl font-bold">Lean Canvas</h1>
+              </div>
             </div>
             <Button onClick={() => downloadMarkdown(data)}>Download as Markdown</Button>
         </div>

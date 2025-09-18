@@ -2,8 +2,12 @@ import type { LeanCanvasData } from '@/lib/types';
 import { LEAN_CANVAS_SECTIONS } from '@/lib/constants';
 
 export function generateMarkdown(data: LeanCanvasData): string {
-  let markdown = `# CanvasPilot - Lean Canvas\n\n`;
+  let markdown = `# ${data.company_name || 'CanvasPilot'} - Lean Canvas\n\n`;
   markdown += `*Generated on: ${new Date().toLocaleDateString()}*\n\n`;
+
+  if (data.logo_shape) {
+      markdown += `**Logo:** Shape: ${data.logo_shape}, Text Inside: ${data.logo_text_inside ? 'Yes' : 'No'}\n\n`;
+  }
 
   LEAN_CANVAS_SECTIONS.forEach(section => {
     markdown += `## ${section.title}\n\n`;
