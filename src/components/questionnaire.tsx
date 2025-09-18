@@ -120,9 +120,19 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 textInside: data.logo_text_inside ? JSON.parse(data.logo_text_inside) : false,
             };
         } else if (q.key === 'competitors') {
+            let analysis = null;
+            let notes = data.competitor_notes || '';
+            if (data.competitors) {
+                try {
+                    analysis = JSON.parse(data.competitors);
+                } catch (e) {
+                    // If parsing fails, assume old string format and move it to notes
+                    notes = data.competitors;
+                }
+            }
             initialAnswers[q.key] = {
-                analysis: data.competitors ? JSON.parse(data.competitors) : null,
-                notes: data.competitor_notes || '',
+                analysis: analysis,
+                notes: notes,
                 geographic_region: data.geographic_region || '',
             };
         } else if (q.key === 'startup_capital') {
