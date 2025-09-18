@@ -505,7 +505,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             <div className="flex flex-wrap items-baseline gap-x-2">
               For
               <Input
-                className="inline-flex w-auto flex-1"
+                className="inline-block w-auto flex-1"
                 placeholder="target customer"
                 value={pitchValue.target || ''}
                 onChange={(e) => handlePitchChange('target', e.target.value)}
@@ -520,7 +520,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             <div className="flex flex-wrap items-baseline gap-x-2">
                 the <span className="font-semibold">{answers['company_name']?.name || '[Your Company]'}</span> is a
                 <Input
-                    className="inline-flex w-auto flex-1"
+                    className="inline-block w-auto flex-1"
                     placeholder="product category"
                     value={pitchValue.category || ''}
                     onChange={(e) => handlePitchChange('category', e.target.value)}
@@ -538,7 +538,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             <div className="flex flex-wrap items-baseline gap-x-2">
               Unlike
               <Input
-                className="inline-flex w-auto flex-1"
+                className="inline-block w-auto flex-1"
                 placeholder="competitor"
                 value={pitchValue.competitor || ''}
                 onChange={(e) => handlePitchChange('competitor', e.target.value)}
