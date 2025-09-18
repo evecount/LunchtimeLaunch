@@ -18,9 +18,10 @@ import { QuestionnaireTimer } from './questionnaire-timer';
 const questions = [
     { key: 'company_name', title: '1. Company Name', description: 'What is the name of your company?', type: 'text-input' },
     { key: 'founder_name', title: '2. Founder Name', description: 'What is the name of the founder?', type: 'text-input' },
+    { key: 'industry', title: '3. Industry', description: 'What industry is your business in? (e.g., SaaS, E-commerce, Health & Wellness)', type: 'text-input' },
     {
         key: 'problem',
-        title: '3. Product & Problem',
+        title: '4. Product & Problem',
         description: 'Is your offering a product or a service? And what is your personal motivation for starting this business? You can also check the boxes below to add notes about your preparation for starting a business.',
         type: 'radio-and-checkboxes',
         options: {
@@ -32,7 +33,7 @@ const questions = [
     },
     {
         key: 'customerSegments',
-        title: '4. Customer Segments & Persona',
+        title: '5. Customer Segments & Persona',
         description: 'Who is your ideal customer? Define their persona and where they get their information.',
         type: 'persona-and-channels',
         options: {
@@ -47,14 +48,14 @@ const questions = [
     },
     {
         key: 'unique_value_proposition',
-        title: '5. Unique Value Proposition',
+        title: '6. Unique Value Proposition',
         description: 'Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
     },
-    { key: 'solution', title: '6. Solution', description: 'How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
+    { key: 'solution', title: '7. Solution', description: 'How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
-        title: '7. Startup Capital',
+        title: '8. Startup Capital',
         description: 'Fill out this template to outline your startup costs. Consider both one-time and monthly expenses.',
         type: 'template-input',
         template: {
@@ -71,14 +72,14 @@ const questions = [
             ]
         }
     },
-    { key: 'cost_of_sale', title: '8. Cost of Sale', description: 'For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
-    { key: 'profit_per_unit', title: '9. Profitability per Unit', description: 'Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
-    { key: 'channels', title: '10. Channels', description: 'How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
-    { key: 'revenueStreams', title: '11. Revenue Streams', description: 'How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
-    { key: 'costStructure', title: '12. Cost Structure', description: 'What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
+    { key: 'cost_of_sale', title: '9. Cost of Sale', description: 'For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
+    { key: 'profit_per_unit', title: '10. Profitability per Unit', description: 'Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
+    { key: 'channels', title: '11. Channels', description: 'How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
+    { key: 'revenueStreams', title: '12. Revenue Streams', description: 'How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
+    { key: 'costStructure', title: '13. Cost Structure', description: 'What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
     {
         key: 'key_metrics',
-        title: '13. Key Metrics & Success',
+        title: '14. Key Metrics & Success',
         description: 'What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
         type: 'metrics-and-success',
         options: {
@@ -86,7 +87,7 @@ const questions = [
             successLookLike: ['Financial stability', 'A strong, engaged community', 'Recognition as a market leader', 'Personal fulfillment and work-life balance']
         }
     },
-    { key: 'unfair_advantage', title: '14. Unfair Advantage', description: 'What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
+    { key: 'unfair_advantage', title: '15. Unfair Advantage', description: 'What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
 ];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
