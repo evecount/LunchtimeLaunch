@@ -53,21 +53,22 @@ const questions = [
         description: 'Your value proposition is a clear, compelling statement that explains why a customer should choose your product. Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
     },
-    { key: 'solution', title: '7. Solution', description: 'Clearly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
+    { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors?', type: 'textarea' },
+    { key: 'solution', title: '8. Solution', description: 'Clearly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
-        title: '8. Startup Capital',
+        title: '9. Startup Capital',
         description: 'Understanding your startup costs is essential for financial planning and securing funding. Let your Launch Bestie analyze your business info to estimate your startup costs.',
         type: 'ai-analysis',
     },
-    { key: 'cost_of_sale', title: '9. Cost of Sale', description: 'This helps you understand the direct costs associated with each sale, which is crucial for pricing and profitability analysis. For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
-    { key: 'profit_per_unit', title: '10. Profitability per Unit', description: 'This metric is the key to your long-term profitability and sustainability. Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
-    { key: 'channels', title: '11. Channels', description: 'Your channels are how you will get your product into the hands of your customers. How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
-    { key: 'revenueStreams', title: '12. Revenue Streams', description: 'This defines how your business will generate income and is the lifeblood of your company. How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
-    { key: 'costStructure', title: '13. Cost Structure', description: 'This outlines all the costs and expenses your business will incur while operating. What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
+    { key: 'cost_of_sale', title: '10. Cost of Sale', description: 'This helps you understand the direct costs associated with each sale, which is crucial for pricing and profitability analysis. For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
+    { key: 'profit_per_unit', title: '11. Profitability per Unit', description: 'This metric is the key to your long-term profitability and sustainability. Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
+    { key: 'channels', title: '12. Channels', description: 'Your channels are how you will get your product into the hands of your customers. How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
+    { key: 'revenueStreams', title: '13. Revenue Streams', description: 'This defines how your business will generate income and is the lifeblood of your company. How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
+    { key: 'costStructure', title: '14. Cost Structure', description: 'This outlines all the costs and expenses your business will incur while operating. What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
     {
         key: 'keyMetrics',
-        title: '14. Key Metrics & Success',
+        title: '15. Key Metrics & Success',
         description: 'Tracking the right metrics is how you measure progress and make informed decisions. What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
         type: 'metrics-and-success',
         options: {
@@ -75,7 +76,7 @@ const questions = [
             successLookLike: ['Financial stability', 'A strong, engaged community', 'Recognition as a market leader', 'Personal fulfillment and work-life balance']
         }
     },
-    { key: 'unfairAdvantage', title: '15. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
+    { key: 'unfairAdvantage', title: '16. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
 ];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
