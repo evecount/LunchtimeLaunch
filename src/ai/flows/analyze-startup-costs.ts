@@ -15,6 +15,7 @@ const AnalyzeStartupCostsInputSchema = z.object({
   businessInfo: z
     .string()
     .describe('A summary of the business, including industry, product/service, and target customer.'),
+  geographicRegion: z.string().optional().describe('The geographic region to focus on for cost estimation (e.g., city, country, or "global").'),
 });
 export type AnalyzeStartupCostsInput = z.infer<typeof AnalyzeStartupCostsInputSchema>;
 
@@ -41,6 +42,9 @@ const analyzeStartupCostsPrompt = ai.definePrompt({
   prompt: `You are an expert business intelligence (BI) analyst specializing in startup financial planning.
 
 Based on the provided business information, perform a market and competitor analysis to estimate the startup costs. Provide a detailed breakdown of one-time and monthly recurring costs. For each cost item, provide a realistic estimate and a clear rationale.
+{{#if geographicRegion}}
+Focus the cost analysis on the following geographic region: {{{geographicRegion}}}. Use local market rates where possible.
+{{/if}}
 
 Business Information:
 {{{businessInfo}}}`,

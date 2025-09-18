@@ -60,7 +60,7 @@ const questions = [
     {
         key: 'startup_capital',
         title: '9. Startup Capital',
-        description: 'Understanding your startup costs is essential for financial planning and securing funding. Let your Launch Bestie analyze your business info to estimate your startup costs.',
+        description: 'Understanding your startup costs is essential for financial planning and securing funding. Let your Launch Bestie analyze your business info to estimate your startup costs. Specify a geographic region for more accurate results.',
         type: 'ai-analysis',
     },
     { key: 'cost_of_sale', title: '10. Cost of Sale', description: 'This helps you understand the direct costs associated with each sale, which is crucial for pricing and profitability analysis. For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
@@ -124,7 +124,13 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 competitors: data.competitors || '',
                 geographic_region: data.geographic_region || '',
             };
-        } else {
+        } else if (q.key === 'startup_capital') {
+            initialAnswers[q.key] = {
+                analysis: data.startup_capital ? JSON.parse(data.startup_capital) : null,
+                geographic_region: data.geographic_region || '',
+            }
+        }
+        else {
             const storedValue = data[q.key as keyof typeof data];
             if (storedValue) {
                 try {
@@ -154,6 +160,9 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     } else if (key === 'competitors' && typeof value === 'object' && value !== null) {
         updateField('competitors', value.competitors);
         updateField('geographic_region', value.geographic_region);
+    } else if (key === 'startup_capital' && typeof value === 'object' && value !== null) {
+        updateField('startup_capital', JSON.stringify(value.analysis));
+        updateField('geographic_region', value.geographic_region);
     } else {
       const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
       updateField(key as any, valueToStore);
@@ -181,8 +190,8 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: keyof typeof data | 'competitors_region', action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
-    const stateKey = field === 'competitors_region' ? 'competitors' : field;
+  const handleAIAction = async (field: keyof typeof data | 'competitors_region' | 'startup_capital_region', action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
+    const stateKey = (field === 'competitors_region' || field === 'startup_capital_region') ? (field.split('_')[0] as 'competitors' | 'startup_capital') : field;
     setLoadingStates(prev => ({ ...prev, [stateKey]: true }));
     const currentAnswer = answers[stateKey as keyof typeof answers];
 
@@ -230,9 +239,12 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             throw new Error(result.error || 'Failed to get a response from the AI.');
         }
       } else if (action === 'analyzeCosts' && stateKey === 'startup_capital') {
-          result = await analyzeStartupCostsAction({ businessInfo: existingAnswers });
+          result = await analyzeStartupCostsAction({ 
+              businessInfo: existingAnswers,
+              geographicRegion: currentAnswer.geographic_region,
+          });
           if (result.success && result.data) {
-              handleAnswerChange(stateKey, result.data);
+              handleAnswerChange(stateKey, {...currentAnswer, analysis: result.data});
               toast({ title: "Startup cost analysis complete!" });
           } else {
               throw new Error(result.error || 'Failed to analyze startup costs.');
@@ -557,23 +569,33 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         );
 
     case 'ai-analysis':
-        const analysisResult = answers[key];
+        const analysisValue = answers[key] || { analysis: null, geographic_region: '' };
+        const handleAnalysisChange = (field: string, fieldValue: string) => {
+            const newValue = { ...analysisValue, [field]: fieldValue };
+            handleAnswerChange(key, newValue);
+            saveAnswer(key, newValue);
+        };
         return (
             <div className="space-y-4">
+                 <Input 
+                    value={analysisValue.geographic_region || ''} 
+                    onChange={e => handleAnalysisChange('geographic_region', e.target.value)} 
+                    placeholder="Geographic region (e.g. 'global', 'USA', 'San Francisco')" 
+                />
                 <Button 
                     className="w-full"
                     onClick={() => handleAIAction(key as any, 'analyzeCosts')}
                     disabled={loadingStates[key]}
                 >
                     {loadingStates[key] ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                    {analysisResult ? 'Re-analyze Startup Costs' : 'Analyze Startup Costs'}
+                    {analysisValue.analysis ? 'Re-analyze Startup Costs' : 'Analyze Startup Costs'}
                 </Button>
-                {analysisResult && (
+                {analysisValue.analysis && (
                     <div className="space-y-6 mt-4">
                         <div>
                             <h3 className="font-semibold text-lg mb-2">One-Time Costs</h3>
                             <Accordion type="single" collapsible className="w-full">
-                                {analysisResult.oneTimeCosts?.map((cost: any, index: number) => (
+                                {analysisValue.analysis.oneTimeCosts?.map((cost: any, index: number) => (
                                     <AccordionItem value={`one-time-${index}`} key={`one-time-${index}`}>
                                         <AccordionTrigger>{cost.item} - <span className="font-bold ml-2">{cost.estimate}</span></AccordionTrigger>
                                         <AccordionContent>{cost.rationale}</AccordionContent>
@@ -584,7 +606,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                         <div>
                             <h3 className="font-semibold text-lg mb-2">Monthly Recurring Costs</h3>
                              <Accordion type="single" collapsible className="w-full">
-                                {analysisResult.monthlyRecurringCosts?.map((cost: any, index: number) => (
+                                {analysisValue.analysis.monthlyRecurringCosts?.map((cost: any, index: number) => (
                                     <AccordionItem value={`recurring-${index}`} key={`recurring-${index}`}>
                                         <AccordionTrigger>{cost.item} - <span className="font-bold ml-2">{cost.estimate}</span></AccordionTrigger>
                                         <AccordionContent>{cost.rationale}</AccordionContent>
