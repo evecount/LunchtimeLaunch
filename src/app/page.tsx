@@ -505,23 +505,22 @@ We are confident that by adhering to this plan, we can build a successful and su
             <div className="bg-white shadow-xl rounded-2xl p-8 max-w-4xl w-full">
                 {screen === 'welcome' && (
                     <div className="space-y-6 text-center">
-                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">Welcome to Your VC Pitch</h1>
-                        <p className="text-gray-600 mb-8 max-w-2xl mx-auto">This Business Plan generator is designed to help you get into the mindset that This is your one and only opportunity to pitch your idea to us, as if you were speaking directly to Venture Capitalists.</p>
+                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">The 50-Minute Founder</h1>
+                        <p className="text-gray-600 mb-8 max-w-2xl mx-auto">Stuck on your commute dreaming of quitting your job? Let's turn that dream into a plan. This guided workshop helps you build a professional business plan in under an hour. Think of it as a focused sprint to bring your vision to life.</p>
                         <div className="bg-indigo-50 border-l-4 border-indigo-500 rounded-r-xl p-6 mb-8 text-left">
-                            <h2 className="text-2xl font-bold text-indigo-700 mb-2">Instructions</h2>
+                            <h2 className="text-2xl font-bold text-indigo-700 mb-2">How It Works</h2>
                             <ul className="list-disc list-inside space-y-2 text-indigo-900">
-                                <li>You have a single chance to complete this questionnaire.</li>
-                                <li>The entire experience is designed to take a full hour.</li>
-                                <li>A timer will begin as soon as you start, with a limit of 50 minutes.</li>
-                                <li>Your responses should be treated as a direct pitch to a VC firm.</li>
+                                <li><strong>Focused Sprint:</strong> You have 50 minutes to answer a series of questions. The timer keeps you on track.</li>
+                                <li><strong>Pitch Ready:</strong> Your answers will generate a professional business plan ready for investors.</li>
+                                <li><strong>Build Your Escape Plan:</strong> This is your chance to lay the foundation for your new venture. Make it count!</li>
                             </ul>
                         </div>
                         <div className="flex flex-col items-center justify-center space-y-4 mb-8">
                             <div className="text-gray-500 text-sm uppercase tracking-widest">Time Remaining</div>
                             <div className="text-5xl md:text-6xl font-bold text-indigo-600">{formatTime(timeRemaining)}</div>
                         </div>
-                        <Button onClick={startQuiz} className="w-full md:w-auto bg-indigo-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-indigo-700 transition-colors transform hover:scale-105" size="lg">Start Your Pitch</Button>
-                        <p className="text-sm font-semibold text-gray-600 mt-4">Trust the process and good luck!</p>
+                        <Button onClick={startQuiz} className="w-full md:w-auto bg-indigo-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-indigo-700 transition-colors transform hover:scale-105" size="lg">Start Building</Button>
+                        <p className="text-sm font-semibold text-gray-600 mt-4">Your next chapter starts now.</p>
                         <Button variant="link" onClick={() => setScreen('canvas')} className="mt-4">Advanced user? Go to Lean Canvas</Button>
                     </div>
                 )}
@@ -576,6 +575,7 @@ We are confident that by adhering to this plan, we can build a successful and su
                                     <Input type="text" id="name-input" placeholder="Your Name" className="w-full p-3 border border-gray-300 rounded-lg" />
                                     <Input type="email" id="email-input" placeholder="Your Email" className="w-full p-3 border border-gray-300 rounded-lg" />
                                     <Button onClick={handleLeadSubmit} className="w-full px-6 py-3 bg-blue-600 text-white rounded-full font-semibold shadow-md hover:bg-blue-700">Get My Plan</Button>
+
                                 </div>
                             </>
                         )}
@@ -598,3 +598,5 @@ We are confident that by adhering to this plan, we can build a successful and su
 };
 
 export default BusinessPlanGenerator;
+
+    
