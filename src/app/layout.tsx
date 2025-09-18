@@ -30,7 +30,7 @@ export default function RootLayout({
         )}
       >
         <main className="flex-1">{children}</main>
-        <footer className="bg-secondary text-secondary-foreground p-4 text-center text-sm">
+        <footer className="bg-accent text-accent-foreground p-4 text-center text-sm">
           Brought to you by Motion and Still - We help you get your app to
           market
         </footer>
