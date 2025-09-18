@@ -1,0 +1,329 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2 } from 'lucide-react';
+import { useLeanCanvasStore } from '@/lib/store';
+import { refinePersonaAction, researchMarketRateAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { QuestionnaireTimer } from './questionnaire-timer';
+
+// This should be fetched from a central place
+const questions = [
+    { key: 'company_name', title: '1. Company Name', description: 'What is the name of your company?', type: 'text-input' },
+    { key: 'founder_name', title: '2. Founder Name', description: 'What is the name of the founder?', type: 'text-input' },
+    {
+        key: 'problem',
+        title: '3. Product & Problem',
+        description: 'Is your offering a product or a service? And what is your personal motivation for starting this business? You can also check the boxes below to add notes about your preparation for starting a business.',
+        type: 'radio-and-checkboxes',
+        options: {
+            type: ['Product', 'Service'],
+            personalMotivations: ['I want to earn extra money', 'It\'s a passive income model', 'It\'s a way to quit my job', 'I want to be my own boss and have more flexibility', 'I enjoy it', 'I have been thinking about it for a while'],
+            productDifferentiators: ['Time-saving', 'Cost-saving', 'Eco-friendly', 'Health-focused', 'Unique quality', 'Community-building'],
+            special: ['Have you done in-depth market research?', 'Have you considered questions a VC would ask?', 'Have you considered how much funding you would need?']
+        }
+    },
+    {
+        key: 'customer_segments',
+        title: '4. Customer Segments & Persona',
+        description: 'Who is your ideal customer? Define their persona and where they get their information.',
+        type: 'persona-and-channels',
+        options: {
+            personaName: 'Give your persona a name (e.g., "Eco-Conscious Emily" or "Busy Mom Maria")',
+            age: ['18-25 (Gen Z)', '26-40 (Millennials)', '41-55 (Gen X)', '56+ (Baby Boomers)'],
+            lifeStage: ['New Parents', 'Busy Professionals', 'Empty Nesters', 'Retirees'],
+            lifestyle: ['Health-Conscious', 'Eco-Friendly', 'Budget-Conscious', 'Organized'],
+            values: ['Family-Oriented', 'Community-Minded', 'Career-Driven', 'Environmentally-Conscious'],
+            motivations: ['To save time on chores', 'To create a healthier home', 'To save money in the long run', 'To find a community'],
+            contentChannels: ['Social Media (e.g., Instagram, TikTok)', 'Podcasts', 'YouTube', 'Blogs/Newsletters', 'Online Communities (e.g., Reddit, Facebook Groups)', 'Traditional Media (e.g., TV, magazines)', 'Events/Webinars']
+        }
+    },
+    {
+        key: 'unique_value_proposition',
+        title: '5. Unique Value Proposition',
+        description: 'Complete the following elevator pitch to define your unique value proposition.',
+        type: 'elevator-pitch'
+    },
+    { key: 'solution', title: '6. Solution', description: 'How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
+    {
+        key: 'startup_capital',
+        title: '7. Startup Capital',
+        description: 'Fill out this template to outline your startup costs. Consider both one-time and monthly expenses.',
+        type: 'template-input',
+        template: {
+            'Initial One-Time Costs': [
+                'Legal & Registration',
+                'Equipment & Technology',
+                'Initial Marketing & Branding'
+            ],
+            'Monthly Recurring Costs': [
+                'Rent & Utilities',
+                'Payroll',
+                'Operational Costs',
+                'Marketing'
+            ]
+        }
+    },
+    { key: 'cost_of_sale', title: '8. Cost of Sale', description: 'For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
+    { key: 'profit_per_unit', title: '9. Profitability per Unit', description: 'Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
+    { key: 'channels', title: '10. Channels', description: 'How will you reach your customers? (e.g., social media, personal connections, events).', type: 'textarea' },
+    { key: 'revenue_streams', title: '11. Revenue Streams', description: 'How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
+    { key: 'cost_structure', title: '12. Cost Structure', description: 'What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
+    {
+        key: 'key_metrics',
+        title: '13. Key Metrics & Success',
+        description: 'What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
+        type: 'metrics-and-success',
+        options: {
+            keyMetrics: ['Customer Acquisition Cost (CAC)', 'Customer Lifetime Value (CLV)', 'Monthly Recurring Revenue (MRR)', 'Churn Rate', 'Conversion Rate'],
+            successLookLike: ['Financial stability', 'A strong, engaged community', 'Recognition as a market leader', 'Personal fulfillment and work-life balance']
+        }
+    },
+    { key: 'unfair_advantage', title: '14. Unfair Advantage', description: 'What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
+];
+
+export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const { data, updateField, isInitialized } = useLeanCanvasStore();
+  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const { toast } = useToast();
+  const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (isInitialized) {
+      const initialAnswers: Record<string, any> = {};
+      questions.forEach(q => {
+        const storedValue = data[q.key as keyof typeof data];
+        if (storedValue) {
+          try {
+            initialAnswers[q.key] = JSON.parse(storedValue);
+          } catch (e) {
+            initialAnswers[q.key] = storedValue;
+          }
+        }
+      });
+      setAnswers(initialAnswers);
+    }
+  }, [isInitialized, data]);
+  
+  const handleAnswerChange = (key: string, value: any) => {
+    setAnswers(prev => ({ ...prev, [key]: value }));
+  };
+
+  const saveAnswer = (key: string, value: any) => {
+    const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
+    updateField(key as any, valueToStore);
+  };
+  
+  const nextQuestion = () => {
+    const currentQuestion = questions[currentQuestionIndex];
+    saveAnswer(currentQuestion.key, answers[currentQuestion.key]);
+
+    if (currentQuestionIndex < questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    } else {
+      onFinish();
+    }
+  };
+
+  const prevQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      const currentQuestion = questions[currentQuestionIndex];
+      saveAnswer(currentQuestion.key, answers[currentQuestion.key]);
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    } else {
+        onBack();
+    }
+  };
+
+  const renderQuestion = (question: typeof questions[0]) => {
+    const { key, type, title, description, options, template } = question;
+    const value = answers[key];
+
+    switch (type) {
+      case 'text-input':
+        return <Input value={value || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />;
+      
+      case 'textarea':
+        return <Textarea value={value || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} rows={6} />;
+
+      case 'radio-and-checkboxes':
+        return (
+          <div className="space-y-6">
+            <div>
+              <Label className="font-semibold">Product or Service?</Label>
+              <RadioGroup value={value?.type} onValueChange={v => handleAnswerChange(key, { ...value, type: v })} className="mt-2">
+                {options.type.map((opt: string) => (
+                  <div key={opt} className="flex items-center space-x-2">
+                    <RadioGroupItem value={opt} id={`${key}-${opt}`} />
+                    <Label htmlFor={`${key}-${opt}`}>{opt}</Label>
+                  </div>
+                ))}
+              </RadioGroup>
+            </div>
+            <div>
+              <Label className="font-semibold">Personal Motivations</Label>
+              <div className="mt-2 space-y-2">
+                {options.personalMotivations.map((opt: string) => (
+                  <div key={opt} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`${key}-motivation-${opt}`}
+                      checked={value?.personalMotivations?.includes(opt)}
+                      onCheckedChange={checked => {
+                        const newMotivations = checked ? [...(value?.personalMotivations || []), opt] : (value?.personalMotivations || []).filter((m: string) => m !== opt);
+                        handleAnswerChange(key, { ...value, personalMotivations: newMotivations });
+                      }}
+                    />
+                    <Label htmlFor={`${key}-motivation-${opt}`}>{opt}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+             <div>
+              <Label className="font-semibold">Differentiators</Label>
+              <div className="mt-2 space-y-2">
+                {options.productDifferentiators.map((opt: string) => (
+                  <div key={opt} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`${key}-differentiator-${opt}`}
+                      checked={value?.productDifferentiators?.includes(opt)}
+                      onCheckedChange={checked => {
+                        const newDifferentiators = checked ? [...(value?.productDifferentiators || []), opt] : (value?.productDifferentiators || []).filter((m: string) => m !== opt);
+                        handleAnswerChange(key, { ...value, productDifferentiators: newDifferentiators });
+                      }}
+                    />
+                    <Label htmlFor={`${key}-differentiator-${opt}`}>{opt}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label className="font-semibold">Founder Prep</Label>
+              <div className="mt-2 space-y-2">
+                {options.special.map((opt: string) => (
+                  <div key={opt} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`${key}-special-${opt}`}
+                      checked={value?.special?.includes(opt)}
+                      onCheckedChange={checked => {
+                        const newSpecial = checked ? [...(value?.special || []), opt] : (value?.special || []).filter((m: string) => m !== opt);
+                        handleAnswerChange(key, { ...value, special: newSpecial });
+                      }}
+                    />
+                    <Label htmlFor={`${key}-special-${opt}`}>{opt}</Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
+    case 'persona-and-channels':
+        // A bit complex, needs its own handling for multiple fields
+        const personaValue = value || {};
+        const handlePersonaChange = (field: string, fieldValue: any) => {
+            handleAnswerChange(key, { ...personaValue, [field]: fieldValue });
+        };
+        const handleMultiSelect = (field: string, option: string, checked: boolean | 'indeterminate') => {
+             const currentValues = personaValue[field] || [];
+             const newValues = checked ? [...currentValues, option] : currentValues.filter((v: string) => v !== option);
+             handlePersonaChange(field, newValues);
+        };
+
+        return (
+            <div className="space-y-6">
+                <Input placeholder={options.personaName} value={personaValue.name || ''} onChange={e => handlePersonaChange('name', e.target.value)} />
+                <Textarea placeholder="Describe your persona in a few sentences." value={personaValue.description || ''} onChange={e => handlePersonaChange('description', e.target.value)} />
+                {Object.entries(options).filter(([k]) => k !== 'personaName').map(([k, opts]: [string, any]) => (
+                    <div key={k}>
+                        <Label className="font-semibold capitalize">{k.replace(/([A-Z])/g, ' $1')}</Label>
+                        <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {opts.map((opt: string) => (
+                           <div key={opt} className="flex items-center space-x-2">
+                             <Checkbox id={`${key}-${k}-${opt}`} checked={(personaValue[k] || []).includes(opt)} onCheckedChange={checked => handleMultiSelect(k, opt, checked)} />
+                             <Label htmlFor={`${key}-${k}-${opt}`}>{opt}</Label>
+                           </div>
+                        ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        );
+
+      default:
+        return <p>Question type not implemented yet.</p>;
+    }
+  };
+
+  if (!isInitialized) {
+    return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+  }
+  
+  const currentQuestion = questions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+  return (
+    <div className="container mx-auto max-w-4xl p-4 md:p-8">
+      <header className="mb-8">
+        <button onClick={prevQuestion} className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Back
+        </button>
+        <div className="w-full bg-muted rounded-full h-1.5 mb-4">
+            <div className="bg-primary h-1.5 rounded-full" style={{ width: `${progress}%` }}></div>
+        </div>
+        <h1 className="text-3xl font-bold font-headline text-accent">{`Step ${currentQuestionIndex + 1} of ${questions.length}`}</h1>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+            <Card>
+                <CardHeader>
+                <CardTitle>{currentQuestion.title}</CardTitle>
+                <CardDescription>{currentQuestion.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {renderQuestion(currentQuestion)}
+                </CardContent>
+            </Card>
+
+            <div className="mt-8 flex justify-between items-center">
+                <Button variant="ghost" onClick={prevQuestion}>
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    Previous
+                </Button>
+                <Button onClick={nextQuestion}>
+                    {currentQuestionIndex === questions.length - 1 ? 'Finish & View Canvas' : 'Next Step'}
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+            </div>
+        </div>
+
+        <aside className="space-y-6">
+            <QuestionnaireTimer isPaused={false} />
+            <Card className="bg-card">
+              <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                      <Wand2 className="h-5 w-5 text-primary" />
+                      AI Assistant
+                  </CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <p className="text-sm text-muted-foreground mb-4">
+                      Stuck? Let our AI help you refine your ideas.
+                  </p>
+                  <Button variant="outline" className="w-full" disabled>AI Features Coming Soon</Button>
+              </CardContent>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}
