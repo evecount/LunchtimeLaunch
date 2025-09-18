@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2, PartyPopper, Circle, Square, Shield, Diamond } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2, PartyPopper, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Rocket, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap, Sprout } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
 import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -86,8 +86,18 @@ const SHAPES = [
   { id: 'square', icon: <Square className="h-12 w-12" /> },
   { id: 'shield', icon: <Shield className="h-12 w-12" /> },
   { id: 'diamond', icon: <Diamond className="h-12 w-12" /> },
-  { id: 'hexagon', icon: <path d="M12 2l8 4.5v9l-8 4.5-8-4.5v-9L12 2z" /> },
-  { id: 'cross', icon: <path d="M12 4L8 8H4v4l4 4v4h4l4-4h4V8l-4-4h-4z" /> }
+];
+
+const ICONS = [
+  { id: 'aperture', icon: <Aperture /> }, { id: 'atom', icon: <Atom /> }, { id: 'box', icon: <Box /> }, { id: 'briefcase', icon: <Briefcase /> },
+  { id: 'cloud', icon: <Cloud /> }, { id: 'code', icon: <Code /> }, { id: 'cog', icon: <Cog /> }, { id: 'compass', icon: <Compass /> },
+  { id: 'cpu', icon: <Cpu /> }, { id: 'crown', icon: <Crown /> }, { id: 'database', icon: <Database /> }, { id: 'feather', icon: <Feather /> },
+  { id: 'flag', icon: <Flag /> }, { id: 'flame', icon: <Flame /> }, { id: 'flower', icon: <Flower /> }, { id: 'globe', icon: <Globe /> },
+  { id: 'heart', icon: <Heart /> }, { id: 'key', icon: <Key /> }, { id: 'leaf', icon: <Leaf /> }, { id: 'life-buoy', icon: <LifeBuoy /> },
+  { id: 'lock', icon: <Lock /> }, { id: 'magnet', icon: <Magnet /> }, { id: 'moon', icon: <Moon /> }, { id: 'mountain', icon: <Mountain /> },
+  { id: 'palette', icon: <Palette /> }, { id: 'puzzle', icon: <Puzzle /> }, { id: 'rocket', icon: <Rocket /> }, { id: 'sprout', icon: <Sprout /> },
+  { id: 'star', icon: <Star /> }, { id: 'sun', icon: <Sun /> }, { id: 'toy-brick', icon: <ToyBrick /> }, { id: 'tree-pine', icon: <TreePine /> },
+  { id: 'trophy', icon: <Trophy /> }, { id: 'umbrella', icon: <Umbrella /> }, { id: 'wind', icon: <Wind /> }, { id: 'zap', icon: <Zap /> },
 ];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
@@ -124,14 +134,13 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         updateField('uniqueValueProposition', fullPitch);
     }
     
-    // For company name/logo, we store the whole object.
-    if (key === 'company_name') {
-      const companyName = typeof value === 'object' ? value.name : value;
-      updateField('company_name', companyName);
+    if (key === 'company_name' && typeof value === 'object' && value !== null) {
+      updateField('company_name', value.name);
+      updateField('logo_shape' as any, value.shape);
+    } else {
+      const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
+      updateField(key as any, valueToStore);
     }
-
-    const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
-    updateField(key as any, valueToStore);
   };
   
   const nextQuestion = () => {
@@ -240,6 +249,9 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           const handleCompanyValueChange = (field: string, fieldValue: any) => {
             handleAnswerChange(key, { ...companyValue, [field]: fieldValue });
           };
+          const allSymbols = [...SHAPES, ...ICONS];
+          const SelectedIcon = allSymbols.find(s => s.id === companyValue.shape)?.icon;
+
           return (
             <div className="space-y-6">
               <Input
@@ -248,42 +260,35 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 placeholder="Enter your company name"
               />
               <div className="space-y-4">
-                <Label className="font-semibold">Choose Your Base Shape</Label>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-4">
-                  {SHAPES.map(shape => (
+                <Label className="font-semibold">Choose Your Symbol</Label>
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                  {allSymbols.map(symbol => (
                     <button
-                      key={shape.id}
-                      onClick={() => handleCompanyValueChange('shape', shape.id)}
+                      key={symbol.id}
+                      onClick={() => handleCompanyValueChange('shape', symbol.id)}
                       className={cn(
-                        "flex justify-center items-center p-4 border-2 rounded-lg transition-colors",
-                        companyValue.shape === shape.id
+                        "flex justify-center items-center p-3 border-2 rounded-lg transition-colors aspect-square",
+                        companyValue.shape === symbol.id
                           ? 'border-primary bg-primary/10'
                           : 'border-border hover:border-primary'
                       )}
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-8 w-8 text-foreground">
-                        {shape.icon}
-                      </svg>
+                      <div className="h-6 w-6 text-foreground">
+                        {React.cloneElement(symbol.icon, { className: 'h-full w-full' })}
+                      </div>
                     </button>
                   ))}
                 </div>
               </div>
               <div>
                 <Label className="font-semibold">Logo Preview</Label>
-                <div className="bg-muted rounded-lg p-8 flex justify-center items-center h-48 border border-dashed mt-2">
-                   <div className="relative w-32 h-32 flex items-center justify-center">
-                    <svg viewBox="0 0 100 100" className="absolute w-full h-full text-foreground">
-                      {companyValue.shape === 'circle' && <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="4" />}
-                      {companyValue.shape === 'square' && <rect x="2" y="2" width="96" height="96" fill="none" stroke="currentColor" strokeWidth="4" />}
-                      {companyValue.shape === 'shield' && <path d="M12 2L4 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-8-3z" transform="scale(4.16) translate(-2, -2)" fill="none" stroke="currentColor" strokeWidth="1" />}
-                      {companyValue.shape === 'diamond' && <path d="M50 2L98 50 50 98 2 50 50 2z" fill="none" stroke="currentColor" strokeWidth="4" />}
-                      {companyValue.shape === 'hexagon' && <path d="M86.6 25L50 2l-36.6 23v46L50 98l36.6-23V25z" fill="none" stroke="currentColor" strokeWidth="4" />}
-                      {companyValue.shape === 'cross' && <path d="M50 10L60 40h30l-25 18 9 30-24-18-24 18 9-30-25-18h30z" transform="scale(0.9) translate(5, 5)" fill="none" stroke="currentColor" strokeWidth="4" />}
-                    </svg>
-                    <span className="text-xl font-bold text-foreground font-sans text-center break-words px-4">
+                <div className="bg-muted rounded-lg p-8 flex flex-col justify-center items-center h-48 border border-dashed mt-2">
+                   <div className="relative w-24 h-24 flex items-center justify-center text-foreground mb-2">
+                    {SelectedIcon && React.cloneElement(SelectedIcon, { className: 'h-full w-full' })}
+                   </div>
+                   <span className="text-xl font-bold text-foreground font-sans text-center break-words">
                         {companyValue.name || 'Your Co.'}
                     </span>
-                   </div>
                 </div>
               </div>
             </div>
