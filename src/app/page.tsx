@@ -508,8 +508,8 @@ We are confident that by adhering to this plan, we can build a successful and su
                         <h1 className="text-3xl md:text-4xl font-extrabold font-headline text-foreground mb-4">The Lunchtime Launch</h1>
                         <p className="text-lg mb-2">Become a founder in less than an hour.</p>
                         <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">Whether you're on your lunch break or ready for launch, this guided workshop helps you build a professional business plan in under an hour. Treat this as a real pitch session: think clearly, be concise, and articulate your vision.</p>
-                        <div className="bg-primary/10 border-l-4 border-primary rounded-r-xl p-6 mb-8 text-left">
-                            <h2 className="text-2xl font-bold font-headline text-primary mb-2">How It Works</h2>
+                        <div className="bg-accent/10 border-l-4 border-accent rounded-r-xl p-6 mb-8 text-left">
+                            <h2 className="text-2xl font-bold font-headline text-accent mb-2">How It Works</h2>
                             <ul className="list-disc list-inside space-y-2 text-foreground">
                                 <li><strong>Focused Sprint:</strong> You have 50 minutes to answer a series of questions. The timer keeps you on track.</li>
                                 <li><strong>Pitch Ready:</strong> Your answers will generate a professional business plan ready for investors.</li>
@@ -604,3 +604,4 @@ export default BusinessPlanGenerator;
     
 
     
+
