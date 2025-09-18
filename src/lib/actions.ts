@@ -1,0 +1,36 @@
+'use server';
+
+import { refineCustomerPersona } from '@/ai/flows/refine-customer-persona';
+import { researchMarketRates } from '@/ai/flows/research-market-rates';
+import { z } from 'zod';
+
+const refinePersonaSchema = z.object({
+  customerPersona: z.string(),
+  existingAnswers: z.string(),
+});
+
+export async function refinePersonaAction(input: z.infer<typeof refinePersonaSchema>) {
+  try {
+    const validatedInput = refinePersonaSchema.parse(input);
+    const result = await refineCustomerPersona(validatedInput);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to refine persona.' };
+  }
+}
+
+const researchRateSchema = z.object({
+  businessExpense: z.string(),
+});
+
+export async function researchMarketRateAction(input: z.infer<typeof researchRateSchema>) {
+  try {
+    const validatedInput = researchRateSchema.parse(input);
+    const result = await researchMarketRates(validatedInput);
+    return { success: true, data: result };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to research market rate.' };
+  }
+}
