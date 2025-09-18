@@ -119,7 +119,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 try {
                     analysis = JSON.parse(data.competitors);
                 } catch (e) {
-                    // If parsing fails, assume old string format and move it to notes
                     if (typeof data.competitors === 'string') {
                       notes = data.competitors;
                     }
@@ -152,7 +151,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   }, [isInitialized, data]);
   
-  const getExistingAnswers = (excludeKey: string) => {
+  const getExistingAnswers = useCallback((excludeKey?: string) => {
     return Object.entries(answers)
         .filter(([key, value]) => value && key !== excludeKey)
         .map(([key, value]) => {
@@ -167,7 +166,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           return `${question?.title}: ${answerString}`;
         })
         .join('\n');
-  }
+  }, [answers]);
 
   const handleAnswerChange = (key: string, value: any) => {
     setAnswers(prev => ({ ...prev, [key]: value }));
@@ -234,7 +233,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentQuestionIndex, isInitialized]);
+  }, [currentQuestionIndex, isInitialized, getExistingAnswers]);
   
   const nextQuestion = () => {
     const currentQuestion = questions[currentQuestionIndex];
@@ -372,19 +371,17 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     const { key, type, title, description, options } = question;
     let value = answers[key] || {};
 
-    // Auto-fill UVP fields based on previous answers.
     if (key === 'uniqueValueProposition' && isInitialized) {
         const customerPersona = answers['customerSegments'] || {};
         const problem = answers['problem'] || {};
-        const competitors = answers['competitors'] || {};
+        const competitorsAnswer = answers['competitors'] || {};
 
         const currentPitchValue = answers[key] || {};
         
         const updatedValue = {
             target: currentPitchValue.target || customerPersona.name || '',
             category: currentPitchValue.category || problem.type || '',
-            competitor: currentPitchValue.competitor || competitors.analysis?.competitors?.[0]?.name || '',
-            // Don't auto-fill AI fields if they already exist
+            competitor: currentPitchValue.competitor || competitorsAnswer.analysis?.competitors?.[0]?.name || '',
             need: currentPitchValue.need || '', 
             benefit: currentPitchValue.benefit || '', 
             differentiator: currentPitchValue.differentiator || '',

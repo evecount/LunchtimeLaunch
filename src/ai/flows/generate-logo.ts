@@ -13,7 +13,7 @@ import {z} from 'genkit';
 
 const GenerateLogoInputSchema = z.object({
   businessName: z.string().describe('The name of the business.'),
-  businessDescription: z.string().describe('A short description of the business.'),
+  businessDescription: z.string().describe('A short description of the business, its industry, and target customer.'),
 });
 export type GenerateLogoInput = z.infer<typeof GenerateLogoInputSchema>;
 
@@ -35,7 +35,7 @@ const generateLogoFlow = ai.defineFlow(
   async ({businessName, businessDescription}) => {
     const {media} = await ai.generate({
       model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: `Create a simple, modern, flat, vector-style logo for a company named '${businessName}'. The company is about '${businessDescription}'. The logo should be on a clean white background. Do not include any text in the logo.`,
+      prompt: `Create a simple, modern, flat, vector-style logo for a company named '${businessName}'. The company is described as: '${businessDescription}'. The logo should be on a clean white background. Do not include any text in the logo.`,
     });
 
     if (!media?.url) {
