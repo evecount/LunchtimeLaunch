@@ -39,7 +39,7 @@ const questions = [
         options: {
             personaName: 'Give your persona a name (e.g., "Eco-Conscious Emily" or "Busy Mom Maria")',
             age: ['18-25 (Gen Z)', '26-40 (Millennials)', '41-55 (Gen X)', '56+ (Baby Boomers)'],
-            lifeStage: ['New Parents', 'Busy Professionals', 'Empty Nesters', 'Retirees'],
+            lifeStage: ['Student', 'Young Professional', 'New Parents', 'Busy Professionals', 'Empty Nesters', 'Retirees'],
             lifestyle: ['Health-Conscious', 'Eco-Friendly', 'Budget-Conscious', 'Organized'],
             values: ['Family-Oriented', 'Community-Minded', 'Career-Driven', 'Environmentally-Conscious'],
             motivations: ['To save time on chores', 'To create a healthier home', 'To save money in the long run', 'To find a community'],
