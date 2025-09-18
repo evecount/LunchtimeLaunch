@@ -17,6 +17,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { cn } from '@/lib/utils';
 import { Switch } from '@/components/ui/switch';
 
+const QUESTIONNAIRE_POSITION_KEY = 'questionnairePosition';
+
 // This should be fetched from a central place
 const questions = [
     { key: 'company_name', title: '1. Company Name & Logo', description: 'What is the name of your company? Let\'s create a simple logo for it.', type: 'logo-builder' },
@@ -103,13 +105,23 @@ const ICONS = [
 const SHAPES_WITH_TEXT_INSIDE = ['circle', 'square', 'shield', 'diamond', 'heart'];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => {
+    if (typeof window === 'undefined') {
+        return 0;
+    }
+    const savedPosition = localStorage.getItem(QUESTIONNAIRE_POSITION_KEY);
+    return savedPosition ? parseInt(savedPosition, 10) : 0;
+  });
   const { data, updateField, isInitialized } = useLeanCanvasStore();
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const { toast } = useToast();
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
 
   const currentQuestion = questions[currentQuestionIndex];
+  
+  useEffect(() => {
+      localStorage.setItem(QUESTIONNAIRE_POSITION_KEY, currentQuestionIndex.toString());
+  }, [currentQuestionIndex]);
 
   useEffect(() => {
     if (isInitialized) {
@@ -362,7 +374,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
       const currentPitchValue = answers[key] || {};
       
-      value = {
+      const updatedValue = {
           target: currentPitchValue.target || customerPersona.name || '',
           need: currentPitchValue.need || '', 
           category: currentPitchValue.category || problem.type || '',
@@ -371,7 +383,8 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           differentiator: currentPitchValue.differentiator || '',
       };
       
-      if (JSON.stringify(value) !== JSON.stringify(currentPitchValue)) {
+      if (JSON.stringify(updatedValue) !== JSON.stringify(currentPitchValue)) {
+        value = updatedValue;
         handleAnswerChange(key, value);
       }
     }
@@ -972,5 +985,3 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     </div>
   );
 }
-
-    
