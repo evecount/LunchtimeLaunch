@@ -40,7 +40,7 @@ const questions = [
             personaName: 'Give your persona a name (e.g., "Eco-Conscious Emily" or "Busy Mom Maria")',
             'Who will use your product or service?': ['Kids (Ages 4-8)', 'Tweens (Ages 9-12)', 'Teens (Ages 13-17)', 'Parents buying for their kids', '18-25 (Gen Z)', '26-40 (Millennials)', '41-55 (Gen X)', '56+ (Baby Boomers)'],
             lifeStage: ['Student', 'Young Professional', 'New Parents', 'Busy Professionals', 'Empty Nesters', 'Retirees'],
-            lifestyle: ['Health-Conscious', 'Eco-Friendly', 'Budget-Conscious', 'Organized'],
+            lifestyle: ['Health-Conscious', 'Eco-Friendly', 'Budget-Conscious', 'Luxury Shoppers', 'Tech Enthusiasts', 'Fitness Buffs', 'Foodies', 'Travelers', 'Homebodies', 'Minimalists', 'Gamers', 'Pet Lovers'],
             values: ['Family-Oriented', 'Community-Minded', 'Career-Driven', 'Environmentally-Conscious'],
             motivations: ['To save time on chores', 'To create a healthier home', 'To save money in the long run', 'To find a community'],
             contentChannels: ['Social Media (e.g., Instagram, TikTok)', 'Podcasts', 'YouTube', 'Blogs/Newsletters', 'Online Communities (e.g., Reddit, Facebook Groups)', 'Traditional Media (e.g., TV, magazines)', 'Events/Webinars']
@@ -431,3 +431,5 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     </div>
   );
 }
+
+    
