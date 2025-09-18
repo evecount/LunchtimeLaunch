@@ -109,6 +109,8 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   const { toast } = useToast();
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
 
+  const currentQuestion = questions[currentQuestionIndex];
+
   useEffect(() => {
     if (isInitialized) {
       const initialAnswers: Record<string, any> = {};
@@ -157,6 +159,37 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   }, [isInitialized, data]);
   
+  const getExistingAnswers = (excludeKey: string) => {
+    return Object.entries(answers)
+        .filter(([key, value]) => value && key !== excludeKey)
+        .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+        .join('\n');
+  }
+
+  useEffect(() => {
+    if (isInitialized && currentQuestion.key === 'uniqueValueProposition') {
+        const pitchValue = answers['uniqueValueProposition'] || {};
+        if (!pitchValue.benefit || !pitchValue.differentiator) {
+            const fetchUvpSuggestions = async () => {
+                const existingAnswers = getExistingAnswers('uniqueValueProposition');
+                const result = await generateUvpSuggestionsAction({ existingAnswers });
+                if (result.success && result.data) {
+                    const newPitchValue = {
+                        ...pitchValue,
+                        benefit: pitchValue.benefit || result.data.keyBenefit,
+                        differentiator: pitchValue.differentiator || result.data.keyDifferentiator,
+                    };
+                    handleAnswerChange('uniqueValueProposition', newPitchValue);
+                    saveAnswer('uniqueValueProposition', newPitchValue);
+                }
+            };
+            fetchUvpSuggestions();
+        }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitialized, currentQuestionIndex]); // Only re-run when the question changes
+
+
   const handleAnswerChange = (key: string, value: any) => {
     setAnswers(prev => ({ ...prev, [key]: value }));
   };
@@ -202,13 +235,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         onBack();
     }
   };
-
-  const getExistingAnswers = (excludeKey: string) => {
-    return Object.entries(answers)
-        .filter(([key, value]) => value && key !== excludeKey)
-        .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
-        .join('\n');
-  }
 
   const handleAIAction = async (field: string, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors' | 'refineSolution') => {
     const stateKey = field;
@@ -327,26 +353,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
             };
             answers[key] = value;
         }
-
-        useEffect(() => {
-            const pitchValue = answers['uniqueValueProposition'] || {};
-            if (isInitialized && (!pitchValue.benefit || !pitchValue.differentiator)) {
-                const fetchUvpSuggestions = async () => {
-                    const existingAnswers = getExistingAnswers('uniqueValueProposition');
-                    const result = await generateUvpSuggestionsAction({ existingAnswers });
-                    if (result.success && result.data) {
-                        const newPitchValue = {
-                            ...pitchValue,
-                            benefit: pitchValue.benefit || result.data.keyBenefit,
-                            differentiator: pitchValue.differentiator || result.data.keyDifferentiator,
-                        };
-                        handleAnswerChange('uniqueValueProposition', newPitchValue);
-                        saveAnswer('uniqueValueProposition', newPitchValue);
-                    }
-                };
-                fetchUvpSuggestions();
-            }
-        }, [isInitialized]);
     }
 
 
@@ -871,7 +877,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     return <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
   
-  const currentQuestion = questions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
 
   return (
