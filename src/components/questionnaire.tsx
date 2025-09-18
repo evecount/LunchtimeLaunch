@@ -120,7 +120,9 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   const currentQuestion = questions[currentQuestionIndex];
   
   useEffect(() => {
-      localStorage.setItem(QUESTIONNAIRE_POSITION_KEY, currentQuestionIndex.toString());
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(QUESTIONNAIRE_POSITION_KEY, currentQuestionIndex.toString());
+      }
   }, [currentQuestionIndex]);
 
   useEffect(() => {
@@ -244,7 +246,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentQuestionIndex, isInitialized]);
+  }, [currentQuestionIndex, isInitialized, answers, toast, getExistingAnswers]);
   
   const nextQuestion = () => {
     const currentQuestion = questions[currentQuestionIndex];
@@ -873,7 +875,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           disabled={isLoading}
         >
           {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-          Refine Solution
+          Refine with Bestie
         </Button>
       );
     }
