@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { LeanCanvas } from '@/components/lean-canvas';
 
 // Data for the questionnaire
 const questions = [
@@ -87,7 +88,7 @@ const basicMarkdownToHtml = (text: string) => {
 };
 
 const BusinessPlanGenerator = () => {
-    const [screen, setScreen] = useState('welcome'); // welcome, quiz, plan
+    const [screen, setScreen] = useState('welcome'); // welcome, quiz, plan, canvas
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [answers, setAnswers] = useState<any>({});
     const [timeRemaining, setTimeRemaining] = useState(50 * 60);
@@ -498,6 +499,9 @@ We are confident that by adhering to this plan, we can build a successful and su
 
     return (
         <div className="bg-gray-100 min-h-screen flex items-center justify-center py-12 font-sans">
+          {screen === 'canvas' ? (
+            <LeanCanvas />
+          ) : (
             <div className="bg-white shadow-xl rounded-2xl p-8 max-w-4xl w-full">
                 {screen === 'welcome' && (
                     <div className="space-y-6 text-center">
@@ -518,6 +522,7 @@ We are confident that by adhering to this plan, we can build a successful and su
                         </div>
                         <Button onClick={startQuiz} className="w-full md:w-auto bg-indigo-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-indigo-700 transition-colors transform hover:scale-105" size="lg">Start Your Pitch</Button>
                         <p className="text-sm font-semibold text-gray-600 mt-4">Trust the process and good luck!</p>
+                        <Button variant="link" onClick={() => setScreen('canvas')} className="mt-4">Advanced user? Go to Lean Canvas</Button>
                     </div>
                 )}
                 {screen === 'quiz' && (
@@ -549,6 +554,7 @@ We are confident that by adhering to this plan, we can build a successful and su
                     </div>
                 )}
             </div>
+          )}
 
             {/* Lead Magnet Modal */}
             {showLeadMagnet && (

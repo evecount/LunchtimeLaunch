@@ -1,0 +1,145 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useLeanCanvasStore } from '@/lib/store';
+import { LEAN_CANVAS_SECTIONS } from '@/lib/constants';
+import { refinePersonaAction, researchMarketRateAction } from '@/lib/actions';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, Wand2 } from 'lucide-react';
+import { downloadMarkdown } from '@/lib/markdown';
+
+export function LeanCanvas() {
+  const { data, updateField, isInitialized } = useLeanCanvasStore();
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
+  const { toast } = useToast();
+
+  const handleFocus = (id: string) => {
+    setActiveSection(id);
+  };
+
+  const handleBlur = (id: string) => {
+    if (activeSection === id) {
+      // Keep section active if interaction is with AI buttons
+    }
+  };
+
+  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research') => {
+    setLoadingStates(prev => ({ ...prev, [field]: true }));
+    try {
+      let result;
+      if (action === 'refine' && field === 'customerSegments') {
+        const existingAnswers = Object.entries(data)
+          .filter(([key, value]) => key !== 'customerSegments' && value)
+          .map(([key, value]) => `${LEAN_CANVAS_SECTIONS.find(s => s.id === key)?.title}: ${value}`)
+          .join('\n');
+        
+        result = await refinePersonaAction({
+          customerPersona: data.customerSegments,
+          existingAnswers,
+        });
+
+        if (result.success && result.data?.refinedPersona) {
+          updateField('customerSegments', result.data.refinedPersona);
+          toast({ title: "Persona refined successfully!" });
+        } else {
+          throw new Error(result.error || 'Failed to get a response from the AI.');
+        }
+
+      } else if (action === 'research' && (field === 'costStructure' || field === 'revenueStreams')) {
+        result = await researchMarketRateAction({
+            businessExpense: data[field]
+        });
+
+        if (result.success && result.data?.marketRateEstimate) {
+            const updatedValue = `${data[field]}\n\n**Market Rate Research:**\n${result.data.marketRateEstimate}`;
+            updateField(field, updatedValue);
+            toast({ title: 'Market rate research complete!' });
+        } else {
+            throw new Error(result.error || 'Failed to get a response from the AI.');
+        }
+      }
+    } catch (error: any) {
+      toast({
+        title: 'AI Action Failed',
+        description: error.message || 'An unexpected error occurred.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoadingStates(prev => ({ ...prev, [field]: false }));
+    }
+  };
+
+
+  if (!isInitialized) {
+    return <div>Loading Canvas...</div>;
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        <div className="flex justify-between items-center mb-6">
+            <h1 className="text-3xl font-bold">Lean Canvas</h1>
+            <Button onClick={() => downloadMarkdown(data)}>Download as Markdown</Button>
+        </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        {LEAN_CANVAS_SECTIONS.map((section) => (
+          <Card key={section.id} className={`transition-all duration-300 ${activeSection === section.id ? 'shadow-2xl scale-105' : 'shadow-md'}`}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium flex items-center gap-2">
+                <section.icon className="h-4 w-4 text-muted-foreground" />
+                {section.title}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Textarea
+                placeholder={section.question}
+                value={data[section.id] || ''}
+                onChange={(e) => updateField(section.id, e.target.value)}
+                onFocus={() => handleFocus(section.id)}
+                onBlur={() => handleBlur(section.id)}
+                className="w-full h-48 resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+               <div className="flex justify-end mt-2 space-x-2">
+                {section.id === 'customerSegments' && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleAIAction('customerSegments', 'refine')}
+                    disabled={loadingStates['customerSegments']}
+                    className="flex items-center gap-1"
+                  >
+                    {loadingStates['customerSegments'] ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Wand2 className="h-4 w-4" />
+                    )}
+                    Refine
+                  </Button>
+                )}
+                 {(section.id === 'costStructure' || section.id === 'revenueStreams') && (
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleAIAction(section.id, 'research')}
+                        disabled={loadingStates[section.id]}
+                        className="flex items-center gap-1"
+                    >
+                        {loadingStates[section.id] ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <Wand2 className="h-4 w-4" />
+                        )}
+                        Research
+                    </Button>
+                 )}
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
