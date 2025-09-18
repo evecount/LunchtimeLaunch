@@ -9,9 +9,13 @@ export type CanvasSectionId =
   | 'channels'
   | 'customerSegments'
   | 'costStructure'
-  | 'revenueStreams';
-  // Note: 'supportingDocuments' was removed as it's not a standard Lean Canvas text field.
-  // We can add it back if we build a file upload feature.
+  | 'revenueStreams'
+  | 'company_name'
+  | 'founder_name'
+  | 'industry'
+  | 'startup_capital'
+  | 'cost_of_sale'
+  | 'profit_per_unit';
 
 export type LeanCanvasData = Record<CanvasSectionId, string>;
 

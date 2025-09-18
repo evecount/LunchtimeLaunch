@@ -47,7 +47,7 @@ const questions = [
         }
     },
     {
-        key: 'unique_value_proposition',
+        key: 'uniqueValueProposition',
         title: '6. Unique Value Proposition',
         description: 'Your value proposition is a clear, compelling statement that explains why a customer should choose your product. Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
@@ -78,7 +78,7 @@ const questions = [
     { key: 'revenueStreams', title: '12. Revenue Streams', description: 'This defines how your business will generate income and is the lifeblood of your company. How will your business make money? (e.g., commissions, product sales, overrides).', type: 'textarea' },
     { key: 'costStructure', title: '13. Cost Structure', description: 'This outlines all the costs and expenses your business will incur while operating. What are your main costs? (e.g., product inventory, marketing, tools).', type: 'textarea' },
     {
-        key: 'key_metrics',
+        key: 'keyMetrics',
         title: '14. Key Metrics & Success',
         description: 'Tracking the right metrics is how you measure progress and make informed decisions. What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
         type: 'metrics-and-success',
@@ -87,7 +87,7 @@ const questions = [
             successLookLike: ['Financial stability', 'A strong, engaged community', 'Recognition as a market leader', 'Personal fulfillment and work-life balance']
         }
     },
-    { key: 'unfair_advantage', title: '15. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
+    { key: 'unfairAdvantage', title: '15. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
 ];
 
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
@@ -204,14 +204,14 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
   const renderQuestion = (question: typeof questions[0]) => {
     const { key, type, title, description, options, template } = question;
-    const value = answers[key];
+    const value = answers[key] || {};
 
     switch (type) {
       case 'text-input':
-        return <Input value={value || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />;
+        return <Input value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />;
       
       case 'textarea':
-        return <Textarea value={value || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} rows={6} />;
+        return <Textarea value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} rows={6} />;
 
       case 'radio-and-checkboxes':
         return (
@@ -300,7 +300,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
         const singleSelectFields = ['Who will use your product or service?', 'lifeStage', 'lifestyle', 'values', 'disposableIncome'];
 
-
         return (
             <div className="space-y-6">
                 <Input placeholder={options.personaName} value={personaValue.name || ''} onChange={e => handlePersonaChange('name', e.target.value)} />
@@ -330,6 +329,69 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                     </div>
                 ))}
             </div>
+        );
+
+      case 'elevator-pitch':
+        const pitchValue = typeof value === 'string' ? {} : value;
+        const handlePitchChange = (field: string, fieldValue: string) => {
+          const newPitch = { ...pitchValue, [field]: fieldValue };
+          const fullPitch = `For ${newPitch.target || '[target customer]'} who ${newPitch.need || '[statement of need]'}, the ${answers['company_name'] || '[product name]'} is a ${newPitch.category || '[product category]'} that ${newPitch.benefit || '[statement of key benefit]'}. Unlike ${newPitch.competitor || '[competitor]'}, our product ${newPitch.differentiator || '[key differentiator]'}.`;
+          handleAnswerChange(key, fullPitch);
+        };
+        return (
+          <div className="space-y-4 text-base">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              For
+              <Input
+                className="inline-flex w-auto flex-1"
+                placeholder="target customer"
+                value={pitchValue.target || ''}
+                onChange={(e) => handlePitchChange('target', e.target.value)}
+              />
+              who
+            </div>
+            <Textarea
+                placeholder="statement of need or opportunity"
+                value={pitchValue.need || ''}
+                onChange={(e) => handlePitchChange('need', e.target.value)}
+            />
+            <div className="flex flex-wrap items-baseline gap-x-2">
+                the <span className="font-semibold">{answers['company_name'] || '[Your Company]'}</span> is a
+                <Input
+                    className="inline-flex w-auto flex-1"
+                    placeholder="product category"
+                    value={pitchValue.category || ''}
+                    onChange={(e) => handlePitchChange('category', e.target.value)}
+                />
+            </div>
+            <div>
+              that
+              <Textarea
+                  placeholder="statement of key benefit"
+                  value={pitchValue.benefit || ''}
+                  onChange={(e) => handlePitchChange('benefit', e.target.value)}
+                  className="mt-1"
+              />
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              Unlike
+              <Input
+                className="inline-flex w-auto flex-1"
+                placeholder="competitor"
+                value={pitchValue.competitor || ''}
+                onChange={(e) => handlePitchChange('competitor', e.target.value)}
+              />,
+            </div>
+            <div>
+              our product
+              <Textarea
+                placeholder="key differentiator"
+                value={pitchValue.differentiator || ''}
+                onChange={(e) => handlePitchChange('differentiator', e.target.value)}
+                className="mt-1"
+              />.
+            </div>
+          </div>
         );
 
       default:
