@@ -10,9 +10,10 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2 } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
-import { refinePersonaAction, researchMarketRateAction } from '@/lib/actions';
+import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 // This should be fetched from a central place
 const questions = [
@@ -56,21 +57,8 @@ const questions = [
     {
         key: 'startup_capital',
         title: '8. Startup Capital',
-        description: 'Understanding your startup costs is essential for financial planning and securing funding. Fill out this template to outline your startup costs. Consider both one-time and monthly expenses.',
-        type: 'template-input',
-        template: {
-            'Initial One-Time Costs': [
-                'Legal & Registration',
-                'Equipment & Technology',
-                'Initial Marketing & Branding'
-            ],
-            'Monthly Recurring Costs': [
-                'Rent & Utilities',
-                'Payroll',
-                'Operational Costs',
-                'Marketing'
-            ]
-        }
+        description: 'Understanding your startup costs is essential for financial planning and securing funding. Let your Launch Bestie analyze your business info to estimate your startup costs.',
+        type: 'ai-analysis',
     },
     { key: 'cost_of_sale', title: '9. Cost of Sale', description: 'This helps you understand the direct costs associated with each sale, which is crucial for pricing and profitability analysis. For each product or service you sell, what is the direct cost associated with that sale?', type: 'textarea' },
     { key: 'profit_per_unit', title: '10. Profitability per Unit', description: 'This metric is the key to your long-term profitability and sustainability. Based on your revenue and cost, what is your expected profit per unit sold or service rendered? This is your key to long-term profitability.', type: 'textarea' },
@@ -119,7 +107,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   };
 
   const saveAnswer = (key: string, value: any) => {
-    if (key === 'uniqueValueProposition' && typeof value === 'object') {
+    if (key === 'uniqueValueProposition' && typeof value === 'object' && value !== null) {
         const fullPitch = `For ${value.target || '[target customer]'} who ${value.need || '[statement of need]'}, the ${answers['company_name'] || '[product name]'} is a ${value.category || '[product category]'} that ${value.benefit || '[statement of key benefit]'}. Unlike ${value.competitor || '[competitor]'}, our product ${value.differentiator || '[key differentiator]'}.`;
         updateField('uniqueValueProposition', fullPitch);
     }
@@ -148,18 +136,18 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research') => {
+  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research' | 'analyzeCosts') => {
     setLoadingStates(prev => ({ ...prev, [field]: true }));
     const currentAnswer = answers[field];
 
     try {
       let result;
-      if (action === 'refine' && field === 'customerSegments') {
-        const existingAnswers = Object.entries(answers)
-          .filter(([key, value]) => key !== 'customerSegments' && value)
+      const existingAnswers = Object.entries(answers)
+          .filter(([key, value]) => value)
           .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
           .join('\n');
-        
+
+      if (action === 'refine' && field === 'customerSegments') {
         const personaDescription = typeof currentAnswer === 'object' ? currentAnswer.description : currentAnswer;
 
         result = await refinePersonaAction({
@@ -194,6 +182,14 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         } else {
             throw new Error(result.error || 'Failed to get a response from the AI.');
         }
+      } else if (action === 'analyzeCosts' && field === 'startup_capital') {
+          result = await analyzeStartupCostsAction({ businessInfo: existingAnswers });
+          if (result.success && result.data) {
+              handleAnswerChange(field, result.data);
+              toast({ title: "Startup cost analysis complete!" });
+          } else {
+              throw new Error(result.error || 'Failed to analyze startup costs.');
+          }
       }
     } catch (error: any) {
       toast({
@@ -340,6 +336,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         const handlePitchChange = (field: string, fieldValue: string) => {
           const newPitch = { ...pitchValue, [field]: fieldValue };
           handleAnswerChange(key, newPitch);
+          saveAnswer(key, newPitch);
         };
         return (
           <div className="space-y-4 text-base">
@@ -397,6 +394,48 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           </div>
         );
 
+    case 'ai-analysis':
+        const analysisResult = answers[key];
+        return (
+            <div className="space-y-4">
+                <Button 
+                    className="w-full"
+                    onClick={() => handleAIAction(key as any, 'analyzeCosts')}
+                    disabled={loadingStates[key]}
+                >
+                    {loadingStates[key] ? <Loader2 className="animate-spin" /> : <Wand2 />}
+                    {analysisResult ? 'Re-analyze Startup Costs' : 'Analyze Startup Costs'}
+                </Button>
+                {analysisResult && (
+                    <div className="space-y-6 mt-4">
+                        <div>
+                            <h3 className="font-semibold text-lg mb-2">One-Time Costs</h3>
+                            <Accordion type="single" collapsible className="w-full">
+                                {analysisResult.oneTimeCosts?.map((cost: any, index: number) => (
+                                    <AccordionItem value={`one-time-${index}`} key={`one-time-${index}`}>
+                                        <AccordionTrigger>{cost.item} - <span className="font-bold ml-2">{cost.estimate}</span></AccordionTrigger>
+                                        <AccordionContent>{cost.rationale}</AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                        </div>
+                        <div>
+                            <h3 className="font-semibold text-lg mb-2">Monthly Recurring Costs</h3>
+                             <Accordion type="single" collapsible className="w-full">
+                                {analysisResult.monthlyRecurringCosts?.map((cost: any, index: number) => (
+                                    <AccordionItem value={`recurring-${index}`} key={`recurring-${index}`}>
+                                        <AccordionTrigger>{cost.item} - <span className="font-bold ml-2">{cost.estimate}</span></AccordionTrigger>
+                                        <AccordionContent>{cost.rationale}</AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+
+
       default:
         return <p>Question type not implemented yet.</p>;
     }
@@ -431,6 +470,14 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
           Research Rates
         </Button>
+      );
+    }
+
+    if (key === 'startup_capital') {
+      return (
+          <p className="text-sm text-muted-foreground text-center">
+              Let Launch Bestie do the heavy lifting by analyzing your business plan to estimate startup costs.
+          </p>
       );
     }
 
