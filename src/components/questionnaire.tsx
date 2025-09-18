@@ -195,7 +195,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (currentQuestion.key === 'uniqueValueProposition' && isInitialized) {
       const pitchValue = answers['uniqueValueProposition'] || {};
       // Only run if the AI-generated fields are empty.
-      if (!pitchValue.benefit && !pitchValue.differentiator && !pitchValue.need) {
+      if (!pitchValue.need && !pitchValue.benefit && !pitchValue.differentiator) {
         
         const fetchUvpSuggestions = async () => {
           setLoadingStates(prev => ({ ...prev, uniqueValueProposition: true }));
@@ -852,18 +852,18 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
 
     if (key === 'solution') {
-        return (
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => handleAIAction('solution', 'refineSolution')}
-            disabled={isLoading}
-          >
-            {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-            Refine Solution
-          </Button>
-        );
-      }
+      return (
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => handleAIAction('solution', 'refineSolution')}
+          disabled={isLoading}
+        >
+          {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+          Refine Solution
+        </Button>
+      );
+    }
     
     if (key === 'costStructure' || key === 'revenueStreams') {
       return (
