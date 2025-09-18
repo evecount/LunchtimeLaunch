@@ -101,6 +101,8 @@ const ICONS = [
   { id: 'trophy', icon: <Trophy /> }, { id: 'umbrella', icon: <Umbrella /> }, { id: 'wind', icon: <Wind /> }, { id: 'zap', icon: <Zap /> },
 ];
 
+const SHAPES_WITH_TEXT_INSIDE = ['circle', 'square', 'shield', 'diamond', 'heart'];
+
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const { data, updateField, isInitialized } = useLeanCanvasStore();
@@ -112,13 +114,21 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (isInitialized) {
       const initialAnswers: Record<string, any> = {};
       questions.forEach(q => {
-        const storedValue = data[q.key as keyof typeof data];
-        if (storedValue) {
-          try {
-            initialAnswers[q.key] = JSON.parse(storedValue);
-          } catch (e) {
-            initialAnswers[q.key] = storedValue;
-          }
+        if (q.key === 'company_name') {
+            initialAnswers[q.key] = {
+                name: data.company_name || '',
+                shape: data.logo_shape || 'circle',
+                textInside: data.logo_text_inside ? JSON.parse(data.logo_text_inside) : false,
+            };
+        } else {
+            const storedValue = data[q.key as keyof typeof data];
+            if (storedValue) {
+                try {
+                    initialAnswers[q.key] = JSON.parse(storedValue);
+                } catch (e) {
+                    initialAnswers[q.key] = storedValue;
+                }
+            }
         }
       });
       setAnswers(initialAnswers);
@@ -133,12 +143,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (key === 'uniqueValueProposition' && typeof value === 'object' && value !== null) {
         const fullPitch = `For ${value.target || '[target customer]'} who ${value.need || '[statement of need]'}, the ${answers['company_name']?.name || '[product name]'} is a ${value.category || '[product category]'} that ${value.benefit || '[statement of key benefit]'}. Unlike ${value.competitor || '[competitor]'}, our product ${value.differentiator || '[key differentiator]'}.`;
         updateField('uniqueValueProposition', fullPitch);
-    }
-    
-    if (key === 'company_name' && typeof value === 'object' && value !== null) {
+    } else if (key === 'company_name' && typeof value === 'object' && value !== null) {
       updateField('company_name', value.name);
-      updateField('logo_shape' as any, value.shape);
-      updateField('logo_text_inside' as any, value.textInside);
+      updateField('logo_shape', value.shape);
+      updateField('logo_text_inside', JSON.stringify(value.textInside));
     } else {
       const valueToStore = typeof value === 'string' ? value : JSON.stringify(value);
       updateField(key as any, valueToStore);
@@ -249,10 +257,16 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       case 'logo-builder':
           const companyValue = answers[key] || { name: '', shape: 'circle', textInside: false };
           const handleCompanyValueChange = (field: string, fieldValue: any) => {
-            handleAnswerChange(key, { ...companyValue, [field]: fieldValue });
+            const newValue = { ...companyValue, [field]: fieldValue };
+            handleAnswerChange(key, newValue);
+            saveAnswer(key, newValue);
           };
-          const allSymbols = [...SHAPES, ...ICONS];
-          const SelectedIcon = allSymbols.find(s => s.id === companyValue.shape)?.icon;
+
+          const availableSymbols = companyValue.textInside
+            ? [...SHAPES.filter(s => SHAPES_WITH_TEXT_INSIDE.includes(s.id)), ...ICONS.filter(i => SHAPES_WITH_TEXT_INSIDE.includes(i.id))]
+            : [...SHAPES, ...ICONS];
+
+          const SelectedIcon = [...SHAPES, ...ICONS].find(s => s.id === companyValue.shape)?.icon;
 
           return (
             <div className="space-y-6">
@@ -264,7 +278,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
               <div className="space-y-4">
                 <Label className="font-semibold">Choose Your Symbol</Label>
                 <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                  {allSymbols.map(symbol => (
+                  {availableSymbols.map(symbol => (
                     <button
                       key={symbol.id}
                       onClick={() => handleCompanyValueChange('shape', symbol.id)}
