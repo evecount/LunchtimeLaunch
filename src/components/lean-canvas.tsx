@@ -90,6 +90,9 @@ export function LeanCanvas({ onBack }: { onBack: () => void }) {
             </div>
             <Button onClick={() => downloadMarkdown(data)}>Download as Markdown</Button>
         </div>
+        <p className="text-muted-foreground mb-8 max-w-3xl">
+            This is your Lean Canvas, a one-page business plan. Fill out each card to capture the most critical assumptions about your business. It's designed to be fast, concise, and effective. Click on any card to start editing.
+        </p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {LEAN_CANVAS_SECTIONS.map((section) => (
           <Card key={section.id} className={`transition-all duration-300 ${activeSection === section.id ? 'shadow-2xl scale-105' : 'shadow-md'}`}>
