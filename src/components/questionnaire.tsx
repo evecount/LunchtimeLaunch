@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,14 +9,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Wand2, Loader2, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Rocket, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap, Sprout } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Wand2, Loader2, Sparkles } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
-import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction, refineSolutionAction, generateUvpSuggestionsAction } from '@/lib/actions';
+import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction, refineSolutionAction, generateUvpSuggestionsAction, generateLogoAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { cn } from '@/lib/utils';
-import { Switch } from '@/components/ui/switch';
 
 const QUESTIONNAIRE_POSITION_KEY = 'questionnairePosition';
 
@@ -83,27 +82,6 @@ const questions = [
     { key: 'unfairAdvantage', title: '16. Unfair Advantage', description: 'This is your "secret sauce" that sets you apart from the competition. What do you have that your competitors can\'t easily buy or copy?', type: 'textarea' },
 ];
 
-const SHAPES = [
-  { id: 'circle', icon: <Circle className="h-12 w-12" /> },
-  { id: 'square', icon: <Square className="h-12 w-12" /> },
-  { id: 'shield', icon: <Shield className="h-12 w-12" /> },
-  { id: 'diamond', icon: <Diamond className="h-12 w-12" /> },
-];
-
-const ICONS = [
-  { id: 'aperture', icon: <Aperture /> }, { id: 'atom', icon: <Atom /> }, { id: 'box', icon: <Box /> }, { id: 'briefcase', icon: <Briefcase /> },
-  { id: 'cloud', icon: <Cloud /> }, { id: 'code', icon: <Code /> }, { id: 'cog', icon: <Cog /> }, { id: 'compass', icon: <Compass /> },
-  { id: 'cpu', icon: <Cpu /> }, { id: 'crown', icon: <Crown /> }, { id: 'database', icon: <Database /> }, { id: 'feather', icon: <Feather /> },
-  { id: 'flag', icon: <Flag /> }, { id: 'flame', icon: <Flame /> }, { id: 'flower', icon: <Flower /> }, { id: 'globe', icon: <Globe /> },
-  { id: 'heart', icon: <Heart /> }, { id: 'key', icon: <Key /> }, { id: 'leaf', icon: <Leaf /> }, { id: 'life-buoy', icon: <LifeBuoy /> },
-  { id: 'lock', icon: <Lock /> }, { id: 'magnet', icon: <Magnet /> }, { id: 'moon', icon: <Moon /> }, { id: 'mountain', icon: <Mountain /> },
-  { id: 'palette', icon: <Palette /> }, { id: 'puzzle', icon: <Puzzle /> }, { id: 'rocket', icon: <Rocket /> }, { id: 'sprout', icon: <Sprout /> },
-  { id: 'star', icon: <Star /> }, { id: 'sun', icon: <Sun /> }, { id: 'toy-brick', icon: <ToyBrick /> }, { id: 'tree-pine', icon: <TreePine /> },
-  { id: 'trophy', icon: <Trophy /> }, { id: 'umbrella', icon: <Umbrella /> }, { id: 'wind', icon: <Wind /> }, { id: 'zap', icon: <Zap /> },
-];
-
-const SHAPES_WITH_TEXT_INSIDE = ['circle', 'square', 'shield', 'diamond', 'heart'];
-
 export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(() => {
     if (typeof window === 'undefined') {
@@ -132,8 +110,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         if (q.key === 'company_name') {
             initialAnswers[q.key] = {
                 name: data.company_name || '',
-                shape: data.logo_shape || 'circle',
-                textInside: data.logo_text_inside ? JSON.parse(data.logo_text_inside) : false,
+                logoUrl: data.logo_url || null,
             };
         } else if (q.key === 'competitors') {
             let analysis = null;
@@ -143,8 +120,10 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                     analysis = JSON.parse(data.competitors);
                 } catch (e) {
                     // If parsing fails, assume old string format and move it to notes
-                    notes = data.competitors;
-                    analysis = null; // Ensure analysis is null if parsing fails
+                    if (typeof data.competitors === 'string') {
+                      notes = data.competitors;
+                    }
+                    analysis = null;
                 }
             }
             initialAnswers[q.key] = {
@@ -176,7 +155,17 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   const getExistingAnswers = (excludeKey: string) => {
     return Object.entries(answers)
         .filter(([key, value]) => value && key !== excludeKey)
-        .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
+        .map(([key, value]) => {
+          const question = questions.find(q => q.key === key);
+          let answerString = '';
+          if (typeof value === 'object' && value !== null) {
+            if (key === 'company_name') answerString = value.name;
+            else answerString = JSON.stringify(value);
+          } else {
+            answerString = value;
+          }
+          return `${question?.title}: ${answerString}`;
+        })
         .join('\n');
   }
 
@@ -190,8 +179,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         updateField('uniqueValueProposition', fullPitch);
     } else if (key === 'company_name' && typeof value === 'object' && value !== null) {
       updateField('company_name', value.name);
-      updateField('logo_shape', value.shape);
-      updateField('logo_text_inside', JSON.stringify(value.textInside));
+      updateField('logo_url', value.logoUrl);
     } else if (key === 'competitors' && typeof value === 'object' && value !== null) {
         updateField('competitors', JSON.stringify(value.analysis));
         updateField('competitor_notes', value.notes);
@@ -246,7 +234,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentQuestionIndex, isInitialized, answers, toast, getExistingAnswers]);
+  }, [currentQuestionIndex, isInitialized]);
   
   const nextQuestion = () => {
     const currentQuestion = questions[currentQuestionIndex];
@@ -269,7 +257,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: string, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors' | 'refineSolution') => {
+  const handleAIAction = async (field: string, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors' | 'refineSolution' | 'generateLogo') => {
     const stateKey = field;
     setLoadingStates(prev => ({ ...prev, [stateKey]: true }));
     const currentAnswer = answers[stateKey as keyof typeof answers];
@@ -278,7 +266,22 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
       let result;
       const existingAnswers = getExistingAnswers(stateKey);
 
-      if (action === 'refine' && stateKey === 'customerSegments') {
+      if (action === 'generateLogo' && stateKey === 'company_name') {
+        const businessDescription = getExistingAnswers('company_name');
+        result = await generateLogoAction({
+            businessName: currentAnswer.name,
+            businessDescription: businessDescription,
+        });
+
+        if (result.success && result.data?.logoUrl) {
+            const newValue = { ...currentAnswer, logoUrl: result.data.logoUrl };
+            handleAnswerChange(stateKey, newValue);
+            saveAnswer(stateKey, newValue);
+            toast({ title: "Your logo has been generated!" });
+        } else {
+            throw new Error(result.error || 'Failed to generate logo.');
+        }
+      } else if (action === 'refine' && stateKey === 'customerSegments') {
         const personaDescription = typeof currentAnswer === 'object' ? currentAnswer.description : currentAnswer;
 
         result = await refinePersonaAction({
@@ -369,47 +372,38 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     const { key, type, title, description, options } = question;
     let value = answers[key] || {};
 
-    if (key === 'uniqueValueProposition') {
-      const customerPersona = answers['customerSegments'] || {};
-      const problem = answers['problem'] || {};
-      const competitors = answers['competitors'] || {};
+    // Auto-fill UVP fields based on previous answers.
+    if (key === 'uniqueValueProposition' && isInitialized) {
+        const customerPersona = answers['customerSegments'] || {};
+        const problem = answers['problem'] || {};
+        const competitors = answers['competitors'] || {};
 
-      const currentPitchValue = answers[key] || {};
-      
-      const updatedValue = {
-          target: currentPitchValue.target || customerPersona.name || '',
-          need: currentPitchValue.need || '', 
-          category: currentPitchValue.category || problem.type || '',
-          benefit: currentPitchValue.benefit || '', 
-          competitor: currentPitchValue.competitor || competitors.analysis?.competitors?.[0]?.name || '',
-          differentiator: currentPitchValue.differentiator || '',
-      };
-      
-      if (JSON.stringify(updatedValue) !== JSON.stringify(currentPitchValue)) {
-        value = updatedValue;
-        handleAnswerChange(key, value);
-      }
+        const currentPitchValue = answers[key] || {};
+        
+        const updatedValue = {
+            target: currentPitchValue.target || customerPersona.name || '',
+            category: currentPitchValue.category || problem.type || '',
+            competitor: currentPitchValue.competitor || competitors.analysis?.competitors?.[0]?.name || '',
+            // Don't auto-fill AI fields if they already exist
+            need: currentPitchValue.need || '', 
+            benefit: currentPitchValue.benefit || '', 
+            differentiator: currentPitchValue.differentiator || '',
+        };
+        
+        if (JSON.stringify(updatedValue) !== JSON.stringify(currentPitchValue)) {
+            value = updatedValue;
+            handleAnswerChange(key, value);
+        }
     }
 
     switch (type) {
-      case 'logo-builder':
-          const companyValue = answers[key] || { name: '', shape: 'circle', textInside: false };
+        case 'logo-builder': {
+          const companyValue = answers[key] || { name: '', logoUrl: null };
           const handleCompanyValueChange = (field: string, fieldValue: any) => {
             const newValue = { ...companyValue, [field]: fieldValue };
-            if(field === 'textInside' && fieldValue === true){
-                if(!SHAPES_WITH_TEXT_INSIDE.includes(newValue.shape)){
-                    newValue.shape = 'circle';
-                }
-            }
             handleAnswerChange(key, newValue);
             saveAnswer(key, newValue);
           };
-
-          const availableSymbols = companyValue.textInside
-            ? [...SHAPES.filter(s => SHAPES_WITH_TEXT_INSIDE.includes(s.id)), ...ICONS.filter(i => SHAPES_WITH_TEXT_INSIDE.includes(i.id))]
-            : [...SHAPES, ...ICONS];
-
-          const SelectedIcon = [...SHAPES, ...ICONS].find(s => s.id === companyValue.shape)?.icon;
 
           return (
             <div className="space-y-6">
@@ -418,58 +412,37 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 onChange={e => handleCompanyValueChange('name', e.target.value)}
                 placeholder="Enter your company name"
               />
-              <div className="space-y-4">
-                <Label className="font-semibold">Choose Your Symbol</Label>
-                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                  {availableSymbols.map(symbol => (
-                    <button
-                      key={symbol.id}
-                      onClick={() => handleCompanyValueChange('shape', symbol.id)}
-                      className={cn(
-                        "flex justify-center items-center p-3 border-2 rounded-lg transition-colors aspect-square",
-                        companyValue.shape === symbol.id
-                          ? 'border-primary bg-primary/10'
-                          : 'border-border hover:border-primary'
-                      )}
-                    >
-                      <div className="h-6 w-6 text-foreground">
-                        {React.cloneElement(symbol.icon, { className: 'h-full w-full' })}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-                <div className="flex items-center space-x-2">
-                    <Switch
-                        id="text-inside-switch"
-                        checked={companyValue.textInside}
-                        onCheckedChange={(checked) => handleCompanyValueChange('textInside', checked)}
-                    />
-                    <Label htmlFor="text-inside-switch">Place text inside symbol</Label>
-                </div>
+              <Button 
+                onClick={() => handleAIAction('company_name', 'generateLogo')}
+                disabled={loadingStates['company_name'] || !companyValue.name}
+                className="w-full"
+              >
+                {loadingStates['company_name'] ? <Loader2 className="animate-spin" /> : <Sparkles />}
+                Generate Logo
+              </Button>
               <div>
                 <Label className="font-semibold">Logo Preview</Label>
                 <div className="bg-muted rounded-lg p-8 flex flex-col justify-center items-center h-48 border border-dashed mt-2">
-                   <div className={cn(
-                       "relative w-24 h-24 flex items-center justify-center text-foreground",
-                       !companyValue.textInside && "mb-2"
-                   )}>
-                    {SelectedIcon && React.cloneElement(SelectedIcon, { className: 'h-full w-full' })}
-                    {companyValue.textInside && (
-                        <span className="absolute text-sm font-bold text-foreground font-sans text-center break-words max-w-full px-2">
-                            {companyValue.name || 'Your Co.'}
-                        </span>
-                    )}
-                   </div>
-                   {!companyValue.textInside && (
-                        <span className="text-xl font-bold text-foreground font-sans text-center break-words">
-                            {companyValue.name || 'Your Co.'}
-                        </span>
+                   {loadingStates['company_name'] ? (
+                       <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                   ) : companyValue.logoUrl ? (
+                        <Image
+                            src={companyValue.logoUrl}
+                            alt="Generated Logo"
+                            width={128}
+                            height={128}
+                            className="rounded-lg"
+                        />
+                   ) : (
+                        <div className="text-center text-muted-foreground">
+                            <p>Your generated logo will appear here.</p>
+                        </div>
                    )}
                 </div>
               </div>
             </div>
           );
+        }
       case 'text-input':
         return (
           <Input value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />
@@ -830,7 +803,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     if (key === 'company_name') {
       return (
         <p className="text-sm text-muted-foreground text-center">
-            Pick a shape and enter your company name to see a logo preview.
+            Let's give your business an identity! Enter your company name and let Bestie generate a unique logo for you.
         </p>
       );
     }

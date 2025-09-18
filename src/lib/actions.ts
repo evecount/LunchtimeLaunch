@@ -6,6 +6,7 @@ import { analyzeStartupCosts } from '@/ai/flows/analyze-startup-costs';
 import { researchCompetitors } from '@/ai/flows/research-competitors';
 import { refineSolution } from '@/ai/flows/refine-solution';
 import { generateUvpSuggestions } from '@/ai/flows/generate-uvp-suggestions';
+import { generateLogo } from '@/ai/flows/generate-logo';
 import { z } from 'zod';
 
 const refinePersonaSchema = z.object({
@@ -99,5 +100,21 @@ export async function generateUvpSuggestionsAction(input: z.infer<typeof generat
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to generate UVP suggestions.' };
+    }
+}
+
+const generateLogoSchema = z.object({
+    businessName: z.string(),
+    businessDescription: z.string(),
+});
+
+export async function generateLogoAction(input: z.infer<typeof generateLogoSchema>) {
+    try {
+        const validatedInput = generateLogoSchema.parse(input);
+        const result = await generateLogo(validatedInput);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to generate logo.' };
     }
 }
