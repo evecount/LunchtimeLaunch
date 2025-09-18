@@ -8,12 +8,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check as CheckIcon, Wand2, Loader2, PartyPopper } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
-import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction } from '@/lib/actions';
+import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction, generateLogoAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import Image from 'next/image';
 
 // This should be fetched from a central place
 const questions = [
@@ -137,9 +138,9 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: keyof typeof data, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
+  const handleAIAction = async (field: keyof typeof data | 'logo', action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors' | 'generateLogo') => {
     setLoadingStates(prev => ({ ...prev, [field]: true }));
-    const currentAnswer = answers[field];
+    const currentAnswer = answers[field as keyof typeof answers];
 
     try {
       let result;
@@ -200,6 +201,22 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
           } else {
               throw new Error(result.error || 'Failed to research competitors.');
           }
+      } else if (action === 'generateLogo' && field === 'logo') {
+          const businessName = answers['company_name'];
+          const businessDescription = answers['problem']?.type || 'a new business';
+
+          if(!businessName) {
+            toast({ title: "Please enter your company name first.", variant: 'destructive' });
+            return;
+          }
+
+          result = await generateLogoAction({ businessName, businessDescription });
+          if (result.success && result.data?.logoUrl) {
+            handleAnswerChange('logo', result.data.logoUrl);
+            toast({ title: "Your logo is ready!" });
+          } else {
+            throw new Error(result.error || 'Failed to generate logo.');
+          }
       }
     } catch (error: any) {
       toast({
@@ -218,7 +235,28 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
 
     switch (type) {
       case 'text-input':
-        return <Input value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />;
+        return (
+          <div className="space-y-4">
+            <Input value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} />
+            {key === 'company_name' && (
+              <div className="space-y-4">
+                <Button 
+                  className="w-full"
+                  onClick={() => handleAIAction('logo', 'generateLogo')}
+                  disabled={loadingStates['logo']}
+                >
+                  {loadingStates['logo'] ? <Loader2 className="animate-spin" /> : <PartyPopper />}
+                  {answers['logo'] ? 'Regenerate Logo' : 'Generate a Fun Logo!'}
+                </Button>
+                {answers['logo'] && (
+                  <div className="bg-muted rounded-lg p-4 flex justify-center">
+                    <Image src={answers['logo']} alt="Generated Logo" width={200} height={200} className="rounded-md"/>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
       
       case 'textarea':
         return <Textarea value={answers[key] || ''} onChange={e => handleAnswerChange(key, e.target.value)} placeholder={description} rows={6} />;
@@ -454,6 +492,14 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   const renderAIHelper = (question: typeof questions[0]) => {
     const { key } = question;
     const isLoading = loadingStates[key];
+
+    if (key === 'company_name') {
+      return (
+        <p className="text-sm text-muted-foreground text-center">
+            Have some fun and generate a logo for your business!
+        </p>
+      );
+    }
 
     if (key === 'customerSegments') {
       return (
