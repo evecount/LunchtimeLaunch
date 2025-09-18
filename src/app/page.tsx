@@ -500,7 +500,7 @@ We are confident that by adhering to this plan, we can build a successful and su
     return (
         <div className="bg-gray-100 min-h-screen flex items-center justify-center py-12 font-sans">
           {screen === 'canvas' ? (
-            <LeanCanvas />
+            <LeanCanvas onBack={() => setScreen('welcome')} />
           ) : (
             <div className="bg-white shadow-xl rounded-2xl p-8 max-w-4xl w-full">
                 {screen === 'welcome' && (

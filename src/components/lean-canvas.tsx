@@ -8,10 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Wand2 } from 'lucide-react';
 import { downloadMarkdown } from '@/lib/markdown';
 
-export function LeanCanvas() {
+export function LeanCanvas({ onBack }: { onBack: () => void }) {
   const { data, updateField, isInitialized } = useLeanCanvasStore();
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [loadingStates, setLoadingStates] = useState<Record<string, boolean>>({});
@@ -79,9 +79,15 @@ export function LeanCanvas() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+    <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
         <div className="flex justify-between items-center mb-6">
-            <h1 className="text-3xl font-bold">Lean Canvas</h1>
+            <div className="flex items-center gap-4">
+              <Button variant="outline" size="icon" onClick={onBack}>
+                <ArrowLeft className="h-4 w-4" />
+                <span className="sr-only">Go Back</span>
+              </Button>
+              <h1 className="text-3xl font-bold">Lean Canvas</h1>
+            </div>
             <Button onClick={() => downloadMarkdown(data)}>Download as Markdown</Button>
         </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
