@@ -4,6 +4,7 @@ import { refineCustomerPersona } from '@/ai/flows/refine-customer-persona';
 import { researchMarketRates } from '@/ai/flows/research-market-rates';
 import { analyzeStartupCosts } from '@/ai/flows/analyze-startup-costs';
 import { researchCompetitors } from '@/ai/flows/research-competitors';
+import { refineSolution } from '@/ai/flows/refine-solution';
 import { z } from 'zod';
 
 const refinePersonaSchema = z.object({
@@ -66,5 +67,21 @@ export async function researchCompetitorsAction(input: z.infer<typeof researchCo
     } catch (error) {
         console.error(error);
         return { success: false, error: 'Failed to research competitors.' };
+    }
+}
+
+const refineSolutionSchema = z.object({
+  solution: z.string(),
+  existingAnswers: z.string(),
+});
+
+export async function refineSolutionAction(input: z.infer<typeof refineSolutionSchema>) {
+    try {
+        const validatedInput = refineSolutionSchema.parse(input);
+        const result = await refineSolution(validatedInput);
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        return { success: false, error: 'Failed to refine solution.' };
     }
 }

@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Wand2, Loader2, Circle, Square, Shield, Diamond, Aperture, Atom, Box, Briefcase, Cloud, Code, Cog, Compass, Cpu, Crown, Database, Feather, Flag, Flame, Flower, Globe, Heart, Key, Leaf, LifeBuoy, Lock, Magnet, Moon, Mountain, Palette, Puzzle, Rocket, Star, Sun, ToyBrick, TreePine, Trophy, Umbrella, Wind, Zap, Sprout } from 'lucide-react';
 import { useLeanCanvasStore } from '@/lib/store';
-import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction } from '@/lib/actions';
+import { refinePersonaAction, researchMarketRateAction, analyzeStartupCostsAction, researchCompetitorsAction, refineSolutionAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { QuestionnaireTimer } from './questionnaire-timer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -128,6 +128,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
                 } catch (e) {
                     // If parsing fails, assume old string format and move it to notes
                     notes = data.competitors;
+                    analysis = null; // Ensure analysis is null if parsing fails
                 }
             }
             initialAnswers[q.key] = {
@@ -202,15 +203,15 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
     }
   };
 
-  const handleAIAction = async (field: keyof typeof data | 'competitors_region' | 'startup_capital_region', action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors') => {
-    const stateKey = (field === 'competitors_region' || field === 'startup_capital_region') ? (field.split('_')[0] as 'competitors' | 'startup_capital') : field;
+  const handleAIAction = async (field: string, action: 'refine' | 'research' | 'analyzeCosts' | 'researchCompetitors' | 'refineSolution') => {
+    const stateKey = field;
     setLoadingStates(prev => ({ ...prev, [stateKey]: true }));
     const currentAnswer = answers[stateKey as keyof typeof answers];
 
     try {
       let result;
       const existingAnswers = Object.entries(answers)
-          .filter(([key, value]) => value)
+          .filter(([key, value]) => value && key !== stateKey)
           .map(([key, value]) => `${questions.find(q => q.key === key)?.title}: ${typeof value === 'string' ? value : JSON.stringify(value)}`)
           .join('\n');
 
@@ -271,6 +272,23 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
               toast({ title: "Competitor research complete!" });
           } else {
               throw new Error(result.error || 'Failed to research competitors.');
+          }
+      } else if (action === 'refineSolution' && stateKey === 'solution') {
+          if (!currentAnswer) {
+              toast({ title: "Please enter a solution to refine.", variant: 'destructive' });
+              setLoadingStates(prev => ({ ...prev, [stateKey]: false }));
+              return;
+          }
+          result = await refineSolutionAction({
+              solution: currentAnswer,
+              existingAnswers,
+          });
+
+          if (result.success && result.data?.refinedSolution) {
+              handleAnswerChange('solution', result.data.refinedSolution);
+              toast({ title: "Solution refined successfully!" });
+          } else {
+              throw new Error(result.error || 'Failed to get a response from the AI.');
           }
       }
     } catch (error: any) {
@@ -745,6 +763,20 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         </Button>
       );
     }
+
+    if (key === 'solution') {
+        return (
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => handleAIAction('solution', 'refineSolution')}
+            disabled={isLoading}
+          >
+            {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+            Refine Solution
+          </Button>
+        );
+      }
     
     if (key === 'costStructure' || key === 'revenueStreams') {
       return (
