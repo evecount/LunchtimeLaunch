@@ -78,9 +78,9 @@ const questions = [
 // Helper to format the generated plan from markdown-like syntax to HTML
 const basicMarkdownToHtml = (text: string) => {
     return text
-        .replace(/^#\s(.+)$/gm, '<h1 class="text-3xl font-bold my-4">$1</h1>')
-        .replace(/^##\s(.+)$/gm, '<h2 class="text-2xl font-bold my-3">$1</h2>')
-        .replace(/^###\s(.+)$/gm, '<h3 class="text-xl font-bold my-2">$1</h3>')
+        .replace(/^#\s(.+)$/gm, '<h1 class="text-3xl font-bold my-4 font-headline">$1</h1>')
+        .replace(/^##\s(.+)$/gm, '<h2 class="text-2xl font-bold my-3 font-headline">$1</h2>')
+        .replace(/^###\s(.+)$/gm, '<h3 class="text-xl font-bold my-2 font-headline">$1</h3>')
         .replace(/\n---\n/g, '<hr class="my-6">')
         .replace(/`([^`]+)`/g, '<code class="bg-gray-200 p-1 rounded">$1</code>')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
@@ -168,7 +168,7 @@ const BusinessPlanGenerator = () => {
 
     const renderQuestion = () => {
         const q = questions[currentQuestionIndex];
-        const commonInputClass = "w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 transition-colors duration-200";
+        const commonInputClass = "w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary transition-colors duration-200 bg-transparent";
 
         switch (q.type) {
             case 'text-input':
@@ -179,10 +179,10 @@ const BusinessPlanGenerator = () => {
                 return (
                     <div className="space-y-6">
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">What is your offering?</h3>
+                            <h3 className="text-lg font-semibold mb-2">What is your offering?</h3>
                             <RadioGroup value={answers[q.key]?.type} onValueChange={(value) => handleAnswerChange(q.key, { ...answers[q.key], type: value })}>
                                 {q.options.type.map(option => (
-                                    <div key={option} className="flex items-center space-x-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                    <div key={option} className="flex items-center space-x-2 p-3 bg-background/50 border rounded-lg">
                                         <RadioGroupItem value={option} id={`${q.key}-${option}`} />
                                         <Label htmlFor={`${q.key}-${option}`}>{option}</Label>
                                     </div>
@@ -190,10 +190,10 @@ const BusinessPlanGenerator = () => {
                             </RadioGroup>
                         </div>
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">What is your personal motivation?</h3>
+                            <h3 className="text-lg font-semibold mb-2">What is your personal motivation?</h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                 {q.options.personalMotivations.map(option => (
-                                    <div key={option} className="flex items-center space-x-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                    <div key={option} className="flex items-center space-x-2 p-3 bg-background/50 border rounded-lg">
                                         <Checkbox id={`${q.key}-pm-${option}`} checked={answers[q.key]?.personalMotivations?.includes(option)} onCheckedChange={(checked) => handleMultiCheckboxChange(q.key, 'personalMotivations', option, !!checked)} />
                                         <Label htmlFor={`${q.key}-pm-${option}`}>{option}</Label>
                                     </div>
@@ -201,10 +201,10 @@ const BusinessPlanGenerator = () => {
                             </div>
                         </div>
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">What makes your product unique?</h3>
+                            <h3 className="text-lg font-semibold mb-2">What makes your product unique?</h3>
                              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                 {q.options.productDifferentiators.map(option => (
-                                    <div key={option} className="flex items-center space-x-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                    <div key={option} className="flex items-center space-x-2 p-3 bg-background/50 border rounded-lg">
                                         <Checkbox id={`${q.key}-pd-${option}`} checked={answers[q.key]?.productDifferentiators?.includes(option)} onCheckedChange={(checked) => handleMultiCheckboxChange(q.key, 'productDifferentiators', option, !!checked)} />
                                         <Label htmlFor={`${q.key}-pd-${option}`}>{option}</Label>
                                     </div>
@@ -212,10 +212,10 @@ const BusinessPlanGenerator = () => {
                             </div>
                         </div>
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-800 mb-2">Special Notes</h3>
+                            <h3 className="text-lg font-semibold mb-2">Special Notes</h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                                 {q.options.special.map(option => (
-                                     <div key={option} className="flex items-center space-x-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                     <div key={option} className="flex items-center space-x-2 p-3 bg-background/50 border rounded-lg">
                                         <Checkbox id={`${q.key}-sn-${option}`} checked={answers[q.key]?.special?.includes(option)} onCheckedChange={(checked) => handleMultiCheckboxChange(q.key, 'special', option, !!checked)} />
                                         <Label htmlFor={`${q.key}-sn-${option}`}>{option}</Label>
                                     </div>
@@ -223,7 +223,7 @@ const BusinessPlanGenerator = () => {
                             </div>
                         </div>
                         <div className="mt-6">
-                            <Label className="block text-sm font-medium text-gray-700 mb-1">Any other differentiators?</Label>
+                            <Label className="block text-sm font-medium mb-1">Any other differentiators?</Label>
                             <Textarea value={answers[q.key]?.custom || ''} onChange={(e) => handleAnswerChange(q.key, { ...answers[q.key], custom: e.target.value })} rows={4} className={commonInputClass} />
                         </div>
                     </div>
@@ -236,16 +236,16 @@ const BusinessPlanGenerator = () => {
                 return (
                     <div className="space-y-6">
                         <div className="mb-6">
-                            <Label htmlFor="persona-name-input" className="block text-sm font-medium text-gray-700 mb-1">{q.options.personaName}</Label>
+                            <Label htmlFor="persona-name-input" className="block text-sm font-medium mb-1">{q.options.personaName}</Label>
                             <Input id="persona-name-input" type="text" placeholder="e.g., Eco-Conscious Emily" className={commonInputClass} value={personaName} onChange={(e) => handleAnswerChange(q.key, { ...answers[q.key], name: e.target.value })} />
                         </div>
 
                         {Object.entries(q.options).filter(([key]) => !['personaName', 'contentChannels'].includes(key)).map(([category, options]) => (
                             <div key={category}>
-                                <h3 className="text-lg font-semibold text-gray-800 capitalize">{category.replace(/([A-Z])/g, ' $1').trim()}</h3>
+                                <h3 className="text-lg font-semibold capitalize">{category.replace(/([A-Z])/g, ' $1').trim()}</h3>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-2">
                                     {(options as string[]).map(option => (
-                                        <div key={option} className="flex items-center space-x-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                        <div key={option} className="flex items-center space-x-2 p-3 bg-background/50 border rounded-lg">
                                             <Checkbox id={`${q.key}-${category}-${option}`} checked={characteristics.includes(option)} onCheckedChange={(checked) => handleMultiCheckboxChange(q.key, 'characteristics', option, !!checked)} />
                                             <Label htmlFor={`${q.key}-${category}-${option}`}>{option}</Label>
                                         </div>
@@ -255,10 +255,10 @@ const BusinessPlanGenerator = () => {
                         ))}
 
                         <div className="space-y-4 mt-8">
-                            <h3 className="text-lg font-semibold text-gray-800">Where do they get their information?</h3>
+                            <h3 className="text-lg font-semibold">Where do they get their information?</h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                                 {q.options.contentChannels.map(option => (
-                                    <div key={option} className="flex items-center space-x-2 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                    <div key={option} className="flex items-center space-x-2 p-3 bg-background/50 border rounded-lg">
                                         <Checkbox id={`${q.key}-cc-${option}`} checked={contentChannels.includes(option)} onCheckedChange={(checked) => handleMultiCheckboxChange(q.key, 'contentChannels', option, !!checked)} />
                                         <Label htmlFor={`${q.key}-cc-${option}`}>{option}</Label>
                                     </div>
@@ -281,7 +281,7 @@ const BusinessPlanGenerator = () => {
                     <div className="space-y-4">
                         {pitchTemplate.map(part => (
                             <div key={part.key} className="space-y-1">
-                                <Label className="block text-sm font-semibold text-gray-700">{part.label}</Label>
+                                <Label className="block text-sm font-semibold">{part.label}</Label>
                                 <Input type="text" className={commonInputClass} value={answers[q.key]?.[part.key] || ''} onChange={(e) => handleAnswerChange(q.key, { ...answers[q.key], [part.key]: e.target.value })} />
                             </div>
                         ))}
@@ -292,20 +292,20 @@ const BusinessPlanGenerator = () => {
                     <div className="space-y-6">
                         {Object.entries(q.template).map(([section, categories]) => (
                             <div key={section} className="space-y-2">
-                                <h3 className="text-lg font-semibold text-gray-800">{section}</h3>
+                                <h3 className="text-lg font-semibold">{section}</h3>
                                 {categories.map(category => (
                                     <div key={category} className="space-y-2">
-                                        <h4 className="text-md font-medium text-gray-700 mt-4">{category}</h4>
+                                        <h4 className="text-md font-medium mt-4">{category}</h4>
                                         {(answers[q.key]?.[category] || ['']).map((item: string, index: number) => (
                                             <div key={index} className="flex items-center space-x-2">
-                                                <Input type="text" placeholder="Item name..." className="flex-grow p-2 border border-gray-300 rounded-lg" value={item} 
+                                                <Input type="text" placeholder="Item name..." className="flex-grow p-2 border rounded-lg bg-transparent" value={item} 
                                                     onChange={(e) => {
                                                         const newItems = [...(answers[q.key]?.[category] || [''])];
                                                         newItems[index] = e.target.value;
                                                         handleAnswerChange(q.key, {...answers[q.key], [category]: newItems });
                                                     }}/>
                                                 {index === (answers[q.key]?.[category] || ['']).length - 1 && (
-                                                    <Button type="button" size="icon" className="p-2 bg-indigo-500 text-white rounded-full hover:bg-indigo-600" 
+                                                    <Button type="button" size="icon" className="p-2 rounded-full" 
                                                         onClick={() => {
                                                              const newItems = [...(answers[q.key]?.[category] || []), ''];
                                                              handleAnswerChange(q.key, {...answers[q.key], [category]: newItems });
@@ -498,41 +498,41 @@ We are confident that by adhering to this plan, we can build a successful and su
 
 
     return (
-        <div className="bg-gray-100 min-h-screen flex items-center justify-center py-12 font-sans">
+        <div className="bg-background min-h-screen flex items-center justify-center py-12 font-body">
           {screen === 'canvas' ? (
             <LeanCanvas onBack={() => setScreen('welcome')} />
           ) : (
-            <div className="bg-white shadow-xl rounded-2xl p-8 max-w-4xl w-full">
+            <div className="bg-card text-card-foreground shadow-xl rounded-2xl p-8 max-w-4xl w-full">
                 {screen === 'welcome' && (
                     <div className="space-y-6 text-center">
-                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4">The Lunchtime Launch</h1>
-                        <p className="text-lg text-gray-700 mb-2">Become a founder in less than an hour.</p>
-                        <p className="text-gray-600 mb-8 max-w-2xl mx-auto">Whether you're on your lunch break or ready for launch, this guided workshop helps you build a professional business plan in under an hour. Treat this as a real pitch session: think clearly, be concise, and articulate your vision.</p>
-                        <div className="bg-indigo-50 border-l-4 border-indigo-500 rounded-r-xl p-6 mb-8 text-left">
-                            <h2 className="text-2xl font-bold text-indigo-700 mb-2">How It Works</h2>
-                            <ul className="list-disc list-inside space-y-2 text-indigo-900">
+                        <h1 className="text-3xl md:text-4xl font-extrabold font-headline text-foreground mb-4">The Lunchtime Launch</h1>
+                        <p className="text-lg mb-2">Become a founder in less than an hour.</p>
+                        <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">Whether you're on your lunch break or ready for launch, this guided workshop helps you build a professional business plan in under an hour. Treat this as a real pitch session: think clearly, be concise, and articulate your vision.</p>
+                        <div className="bg-primary/10 border-l-4 border-primary rounded-r-xl p-6 mb-8 text-left">
+                            <h2 className="text-2xl font-bold font-headline text-primary mb-2">How It Works</h2>
+                            <ul className="list-disc list-inside space-y-2 text-foreground">
                                 <li><strong>Focused Sprint:</strong> You have 50 minutes to answer a series of questions. The timer keeps you on track.</li>
                                 <li><strong>Pitch Ready:</strong> Your answers will generate a professional business plan ready for investors.</li>
                                 <li><strong>Build Your Foundation:</strong> This is your chance to lay the foundation for your new venture. Make it count!</li>
                             </ul>
                         </div>
                         <div className="flex flex-col items-center justify-center space-y-4 mb-8">
-                            <div className="text-gray-500 text-sm uppercase tracking-widest">Time Remaining</div>
-                            <div className="text-5xl md:text-6xl font-bold text-indigo-600">{formatTime(timeRemaining)}</div>
+                            <div className="text-muted-foreground text-sm uppercase tracking-widest">Time Remaining</div>
+                            <div className="text-5xl md:text-6xl font-bold text-primary">{formatTime(timeRemaining)}</div>
                         </div>
-                        <Button onClick={startQuiz} className="w-full md:w-auto bg-indigo-600 text-white px-8 py-4 rounded-xl text-lg font-semibold hover:bg-indigo-700 transition-colors transform hover:scale-105" size="lg">Start Building</Button>
-                        <p className="text-sm font-semibold text-gray-600 mt-4">Your next chapter starts now.</p>
-                        <Button variant="link" onClick={() => setScreen('canvas')} className="mt-4">Advanced user? Go to Lean Canvas</Button>
+                        <Button onClick={startQuiz} className="w-full md:w-auto px-8 py-4 rounded-xl text-lg font-semibold transform hover:scale-105" size="lg">Start Building</Button>
+                        <p className="text-sm font-semibold text-muted-foreground mt-4">Your next chapter starts now.</p>
+                        <Button variant="link" onClick={() => setScreen('canvas')} className="mt-4 text-primary">Advanced user? Go to Lean Canvas</Button>
                     </div>
                 )}
                 {screen === 'quiz' && (
                     <div className="space-y-6">
                         <div className="flex justify-between items-center mb-6">
-                            <div className="text-gray-500 text-sm uppercase tracking-widest">Time Remaining</div>
-                            <div className="text-3xl font-bold text-indigo-600">{formatTime(timeRemaining)}</div>
+                            <div className="text-muted-foreground text-sm uppercase tracking-widest">Time Remaining</div>
+                            <div className="text-3xl font-bold text-primary">{formatTime(timeRemaining)}</div>
                         </div>
-                        <h2 className="text-2xl font-bold text-gray-800 text-center">{questions[currentQuestionIndex].title}</h2>
-                        <p className="text-gray-500 text-center mb-6">{questions[currentQuestionIndex].description}</p>
+                        <h2 className="text-2xl font-bold font-headline text-center">{questions[currentQuestionIndex].title}</h2>
+                        <p className="text-muted-foreground text-center mb-6">{questions[currentQuestionIndex].description}</p>
                         <div className="w-full">{renderQuestion()}</div>
                         <div className="flex justify-between items-center mt-6">
                             <Button onClick={goBack} variant="outline" className={`px-4 py-2 rounded-full font-semibold shadow-sm ${currentQuestionIndex === 0 ? 'invisible' : ''}`}>Back</Button>
@@ -547,10 +547,10 @@ We are confident that by adhering to this plan, we can build a successful and su
                 {screen === 'plan' && (
                     <div>
                         <div className="flex justify-between items-center mb-6">
-                            <h2 className="text-2xl font-bold text-gray-800">Your Business Plan</h2>
+                            <h2 className="text-2xl font-bold font-headline">Your Business Plan</h2>
                             <Button onClick={startOver} variant="outline" className="px-4 py-2 rounded-full font-semibold shadow-sm">Start Over</Button>
                         </div>
-                        <div className="prose max-w-none text-gray-700 mb-8" dangerouslySetInnerHTML={{ __html: generatePlanContent() }} />
+                        <div className="prose max-w-none mb-8" dangerouslySetInnerHTML={{ __html: generatePlanContent() }} />
                     </div>
                 )}
             </div>
@@ -559,22 +559,22 @@ We are confident that by adhering to this plan, we can build a successful and su
             {/* Lead Magnet Modal */}
             {showLeadMagnet && (
                 <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-                    <div className="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full">
+                    <div className="bg-card rounded-xl shadow-lg p-6 max-w-sm w-full">
                         {!showLeadForm ? (
                             <>
-                                <h3 className="text-xl font-bold text-gray-900 mb-2">Ready to Validate Your Business?</h3>
-                                <p className="text-gray-600 mb-4">You've outlined your startup costs. We can help you **get over the biggest hurdle of gaining users and getting customer validation, by shortening their speed to market!**</p>
-                                <p className="text-gray-600 mb-6">Join us to validate your direct sales model and receive a templated version of our app. This includes a personal one-on-one pitch session to a team of experts.</p>
+                                <h3 className="text-xl font-bold font-headline mb-2">Ready to Validate Your Business?</h3>
+                                <p className="text-muted-foreground mb-4">You've outlined your startup costs. We can help you **get over the biggest hurdle of gaining users and getting customer validation, by shortening their speed to market!**</p>
+                                <p className="text-muted-foreground mb-6">Join us to validate your direct sales model and receive a templated version of our app. This includes a personal one-on-one pitch session to a team of experts.</p>
                                 <Button onClick={() => setShowLeadForm(true)} className="w-full px-6 py-3 bg-green-600 text-white rounded-full font-semibold shadow-md hover:bg-green-700">Get My Plan & My One-on-One Session</Button>
-                                <Button onClick={() => { setShowLeadMagnet(false); if (currentQuestionIndex < questions.length - 1) setCurrentQuestionIndex(currentQuestionIndex + 1); }} className="w-full mt-2 px-6 py-3 bg-gray-200 text-gray-800 rounded-full font-semibold hover:bg-gray-300">No thanks, continue working on my financials</Button>
+                                <Button onClick={() => { setShowLeadMagnet(false); if (currentQuestionIndex < questions.length - 1) setCurrentQuestionIndex(currentQuestionIndex + 1); }} className="w-full mt-2 px-6 py-3 bg-muted text-muted-foreground rounded-full font-semibold hover:bg-muted/80">No thanks, continue working on my financials</Button>
                             </>
                         ) : (
                             <>
-                                <h3 className="text-xl font-bold text-gray-900 mb-2">Join the Pilot!</h3>
-                                <p className="text-gray-600 mb-4">Enter your name and email to get started and download your plan.</p>
+                                <h3 className="text-xl font-bold font-headline mb-2">Join the Pilot!</h3>
+                                <p className="text-muted-foreground mb-4">Enter your name and email to get started and download your plan.</p>
                                 <div className="space-y-4">
-                                    <Input type="text" id="name-input" placeholder="Your Name" className="w-full p-3 border border-gray-300 rounded-lg" />
-                                    <Input type="email" id="email-input" placeholder="Your Email" className="w-full p-3 border border-gray-300 rounded-lg" />
+                                    <Input type="text" id="name-input" placeholder="Your Name" className="w-full p-3 border rounded-lg bg-transparent" />
+                                    <Input type="email" id="email-input" placeholder="Your Email" className="w-full p-3 border rounded-lg bg-transparent" />
                                     <Button onClick={handleLeadSubmit} className="w-full px-6 py-3 bg-blue-600 text-white rounded-full font-semibold shadow-md hover:bg-blue-700">Get My Plan</Button>
 
                                 </div>
@@ -587,9 +587,9 @@ We are confident that by adhering to this plan, we can build a successful and su
             {/* Message Modal */}
             {showMessage.show && (
                  <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center">
-                    <div className="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full text-center">
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">{showMessage.title}</h3>
-                        <p className="text-gray-600 mb-4">{showMessage.message}</p>
+                    <div className="bg-card rounded-xl shadow-lg p-6 max-w-sm w-full text-center">
+                        <h3 className="text-xl font-bold font-headline mb-2">{showMessage.title}</h3>
+                        <p className="text-muted-foreground mb-4">{showMessage.message}</p>
                         <Button onClick={() => setShowMessage({ show: false, title: '', message: '' })}>OK</Button>                    </div>
                 </div>
             )}
