@@ -49,13 +49,13 @@ const questions = [
             contentChannels: ['Social Media (e.g., Instagram, TikTok)', 'Podcasts', 'YouTube', 'Blogs/Newsletters', 'Online Communities (e.g., Reddit, Facebook Groups)', 'Traditional Media (e.g., TV, magazines)', 'Events/Webinars']
         }
     },
+    { key: 'competitors', title: '6. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors? Specify a geographic region to narrow your search and let Launch Bestie analyze them.', type: 'ai_competitor_analysis' },
     {
         key: 'uniqueValueProposition',
-        title: '6. Unique Value Proposition',
+        title: '7. Unique Value Proposition',
         description: 'Your value proposition is a clear, compelling statement that explains why a customer should choose your product. Complete the following elevator pitch to define your unique value proposition.',
         type: 'elevator-pitch'
     },
-    { key: 'competitors', title: '7. Competitors', description: 'Proving you\'ve considered your competition is a sign of a prepared founder. Who are your main competitors? Specify a geographic region to narrow your search and let Launch Bestie analyze them.', type: 'ai_competitor_analysis' },
     { key: 'solution', title: '8. Solution', description: 'Clear-ly define how your product or service solves your customer\'s problem. How do you plan to solve the problems you identified? What products or services do you offer?', type: 'textarea' },
     {
         key: 'startup_capital',
@@ -169,13 +169,14 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   useEffect(() => {
     if (isInitialized && currentQuestion.key === 'uniqueValueProposition') {
         const pitchValue = answers['uniqueValueProposition'] || {};
-        if (!pitchValue.benefit || !pitchValue.differentiator) {
+        if (!pitchValue.benefit || !pitchValue.differentiator || !pitchValue.need) {
             const fetchUvpSuggestions = async () => {
                 const existingAnswers = getExistingAnswers('uniqueValueProposition');
                 const result = await generateUvpSuggestionsAction({ existingAnswers });
                 if (result.success && result.data) {
                     const newPitchValue = {
                         ...pitchValue,
+                        need: pitchValue.need || result.data.statementOfNeed,
                         benefit: pitchValue.benefit || result.data.keyBenefit,
                         differentiator: pitchValue.differentiator || result.data.keyDifferentiator,
                     };
@@ -187,7 +188,7 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isInitialized, currentQuestionIndex]); // Only re-run when the question changes
+  }, [isInitialized, currentQuestionIndex]);
 
 
   const handleAnswerChange = (key: string, value: any) => {
