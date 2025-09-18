@@ -272,12 +272,19 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
   return (
     <div className="container mx-auto max-w-4xl p-4 md:p-8">
       <header className="mb-8">
-        <button onClick={prevQuestion} className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back
-        </button>
-        <div className="w-full bg-muted rounded-full h-1.5 mb-4">
-            <div className="bg-primary h-1.5 rounded-full" style={{ width: `${progress}%` }}></div>
+        <div className="flex justify-between items-start mb-4">
+          <div>
+            <button onClick={prevQuestion} className="flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
+                <ArrowLeft className="h-4 w-4 mr-1" />
+                Back
+            </button>
+            <div className="w-full bg-muted rounded-full h-1.5 ">
+                <div className="bg-primary h-1.5 rounded-full" style={{ width: `${progress}%` }}></div>
+            </div>
+          </div>
+          <div className="w-56">
+            <QuestionnaireTimer isPaused={false} />
+          </div>
         </div>
         <h1 className="text-3xl font-bold font-headline text-accent">{`Step ${currentQuestionIndex + 1} of ${questions.length}`}</h1>
       </header>
@@ -307,7 +314,6 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
         </div>
 
         <aside className="space-y-6">
-            <QuestionnaireTimer isPaused={false} />
             <Card className="bg-card">
               <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
