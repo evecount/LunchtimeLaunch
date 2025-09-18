@@ -82,7 +82,7 @@ const questions = [
         description: 'What are the key numbers that will tell you how your business is doing? And what does success look like for you in one year?',
         type: 'metrics-and-success',
         options: {
-            keyMetrics: ['Customer Acquisition Cost (CAC)', 'Customer Lifetime Value (CLV)', 'Monthly Recurring Revenue (MRR)', 'Churn Rate', 'Conversion Rate'],
+            keyMetrics: ['Customer Acquisition Cost (CAC)', 'Customer LifetimeValue (CLV)', 'Monthly Recurring Revenue (MRR)', 'Churn Rate', 'Conversion Rate'],
             successLookLike: ['Financial stability', 'A strong, engaged community', 'Recognition as a market leader', 'Personal fulfillment and work-life balance']
         }
     },
@@ -318,12 +318,12 @@ export function Questionnaire({ onBack, onFinish }: { onBack: () => void; onFini
               <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                       <Wand2 className="h-5 w-5 text-primary" />
-                      AI Assistant
+                      Launch Bestie
                   </CardTitle>
               </CardHeader>
               <CardContent>
                   <p className="text-sm text-muted-foreground mb-4">
-                      Stuck? Let our AI help you refine your ideas.
+                      Stuck? Your Launch Bestie is here to help you refine your ideas.
                   </p>
                   <Button variant="outline" className="w-full" disabled>AI Features Coming Soon</Button>
               </CardContent>
