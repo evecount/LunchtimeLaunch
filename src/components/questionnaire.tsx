@@ -38,7 +38,7 @@ const questions = [
         type: 'persona-and-channels',
         options: {
             personaName: 'Give your persona a name (e.g., "Eco-Conscious Emily" or "Busy Mom Maria")',
-            'Who will use your product or service?': ['Kids (Ages 4-8)', 'Tweens (Ages 9-12)', 'Teens (Ages 13-17)', 'Parents buying for their kids', '18-25 (Gen Z)', '26-40 (Millennials)', '41-55 (Gen X)', '56+ (Baby Boomers)'],
+            'Who will use your product or service?': ['Kids (Ages 4-8)', 'Tweens (Ages 9-12)', 'Teens (Ages 13-17)', 'Parents buying for their kids', '18-25 (Gen Z)', '26-40 (Millennials)', '41-55 (Gen X)', '56-70 (Baby Boomers)', '71+ (Seniors)'],
             lifeStage: ['Student', 'Young Professional', 'New Parents', 'Busy Professionals', 'Empty Nesters', 'Retirees'],
             lifestyle: ['Health-Conscious', 'Eco-Friendly', 'Budget-Conscious', 'Luxury Shoppers', 'Tech Enthusiasts', 'Fitness Buffs', 'Foodies', 'Travelers', 'Homebodies', 'Minimalists', 'Gamers', 'Pet Lovers'],
             values: ['Family-Oriented', 'Community-Minded', 'Career-Driven', 'Environmentally-Conscious'],
