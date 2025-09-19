@@ -9,6 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/googleai';
 import {z} from 'genkit';
 
 const GenerateLogoInputSchema = z.object({
@@ -34,7 +35,7 @@ const generateLogoFlow = ai.defineFlow(
   },
   async ({businessName, businessDescription}) => {
     const {media} = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
+      model: googleAI.model('imagen-4.0-fast-generate-001'),
       prompt: `Create a simple, modern, flat, vector-style logo for a company named '${businessName}'. The company is described as: '${businessDescription}'. The logo should be on a clean white background. Do not include any text in the logo.`,
     });
 
