@@ -29,7 +29,6 @@ CREATE TABLE IF NOT EXISTS orders (
   refunded_at TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS orders_stripe_session_id ON orders (stripe_session_id);
-CREATE INDEX IF NOT EXISTS orders_payment_intent_id ON orders (payment_intent_id);
 CREATE TABLE IF NOT EXISTS webhook_events (
   id TEXT PRIMARY KEY,
   processed_at TEXT NOT NULL
@@ -141,6 +140,9 @@ async function ensurePaymentIntentColumn(backend: Backend): Promise<void> {
   } catch {
     // Column already exists on upgraded databases.
   }
+  await backend.exec(
+    'CREATE INDEX IF NOT EXISTS orders_payment_intent_id ON orders (payment_intent_id)',
+  );
 }
 
 export async function getBackend(): Promise<Backend> {
