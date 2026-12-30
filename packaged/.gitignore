@@ -1,0 +1,10 @@
+node_modules
+.next
+data
+.pglite
+*.sqlite
+*.sqlite-*
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo

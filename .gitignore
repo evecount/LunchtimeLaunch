@@ -40,6 +40,14 @@ next-env.d.ts
 .genkit/*
 .env*
 
+# packaged commercial app
+/packaged/node_modules
+/packaged/.next
+/packaged/data
+/packaged/.pglite
+/packaged/*.sqlite
+/packaged/*.sqlite-*
+
 # firebase
 firebase-debug.log
 firestore-debug.log
