@@ -160,11 +160,32 @@ describe('paid fulfillment', () => {
     const response = await fulfillPost(
       new Request('http://127.0.0.1:4310/api/fulfill', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ sessionId: '' }),
       }),
     );
     assert.equal(response.status, 400);
+    assert.equal(getAiCallCount(), 0);
+  });
+
+  it('refuses fulfill without the buyer claim cookie even if the session id is known', async () => {
+    const order = await draftOrder('ord_cookie');
+    stubAi();
+    stubStripe({
+      id: 'cs_cookie',
+      payment_status: 'paid',
+      amount_total: 900,
+      currency: 'usd',
+      metadata: { orderId: order.id },
+    });
+    const response = await fulfillPost(
+      new Request('http://127.0.0.1:4310/api/fulfill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
+        body: JSON.stringify({ sessionId: 'cs_cookie' }),
+      }),
+    );
+    assert.equal(response.status, 403);
     assert.equal(getAiCallCount(), 0);
   });
 

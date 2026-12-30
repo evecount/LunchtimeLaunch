@@ -39,6 +39,7 @@ describe('checkout', () => {
         headers: {
           'Content-Type': 'application/json',
           host: '127.0.0.1:4310',
+          'sec-fetch-site': 'same-origin',
         },
         body: JSON.stringify({ orderId: order.id }),
       }),
@@ -46,6 +47,7 @@ describe('checkout', () => {
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.url, 'https://checkout.stripe.test/pay');
+    assert.match(response.headers.get('set-cookie') ?? '', /ll_claim=/);
     assert.equal(stripe.created.length, 1);
     assert.equal(stripe.created[0].orderId, order.id);
     assert.match(String(stripe.created[0].successUrl), /\/success\?session_id=\{CHECKOUT_SESSION_ID\}/);

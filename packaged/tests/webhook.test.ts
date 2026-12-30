@@ -140,4 +140,56 @@ describe('stripe webhooks', () => {
     const revoked = await getOrder(order.id);
     assert.equal(revoked?.status, 'refunded');
   });
+
+  it('revokes a refund when charge metadata is missing but the payment intent is stored', async () => {
+    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
+    const order = await insertOrder({
+      id: 'ord_wh_pi',
+      intake: sampleIntake,
+      preview: buildPreview(sampleIntake),
+    });
+    stubAi();
+    stubStripe({
+      id: 'cs_wh_pi',
+      payment_status: 'paid',
+      amount_total: 900,
+      currency: 'usd',
+      metadata: { orderId: order.id },
+    });
+    await webhookPost(
+      new Request('http://127.0.0.1:4310/api/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 'valid', host: '127.0.0.1:4310' },
+        body: JSON.stringify({
+          id: 'evt_paid_pi',
+          type: 'checkout.session.completed',
+          data: {
+            object: {
+              id: 'cs_wh_pi',
+              payment_status: 'paid',
+              amount_total: 900,
+              currency: 'usd',
+              metadata: { orderId: order.id },
+              payment_intent: 'pi_wh_1',
+            },
+          },
+        }),
+      }),
+    );
+
+    const refund = await webhookPost(
+      new Request('http://127.0.0.1:4310/api/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 'valid' },
+        body: JSON.stringify({
+          id: 'evt_refund_pi',
+          type: 'charge.refunded',
+          data: { object: { payment_intent: 'pi_wh_1' } },
+        }),
+      }),
+    );
+    assert.equal(refund.status, 200);
+    const revoked = await getOrder(order.id);
+    assert.equal(revoked?.status, 'refunded');
+  });
 });

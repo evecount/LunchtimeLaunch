@@ -3,7 +3,8 @@ import { insertOrder } from '@/lib/db';
 import { clientKey, jsonError, rateLimit, sameOriginOk } from '@/lib/http';
 import { parseIntake } from '@/lib/intake';
 import { buildPreview } from '@/lib/preview';
-import { randomId } from '@/lib/tokens';
+import { resolveAppBaseUrl } from '@/lib/urls';
+import { claimCookieHeader, randomId, signClaimToken } from '@/lib/tokens';
 
 export const runtime = 'nodejs';
 
@@ -22,10 +23,13 @@ export async function POST(request: Request) {
       intake,
       preview,
     });
-    return NextResponse.json({
+    const response = NextResponse.json({
       orderId: order.id,
       preview,
     });
+    const secure = resolveAppBaseUrl(request).startsWith('https://');
+    response.headers.append('Set-Cookie', claimCookieHeader(await signClaimToken(order.id), secure));
+    return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Could not build the preview.';
     return jsonError(message, 400);

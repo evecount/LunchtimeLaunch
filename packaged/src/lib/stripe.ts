@@ -9,6 +9,7 @@ export type CheckoutSessionLike = {
   amount_total: number | null;
   currency: string | null;
   metadata: Record<string, string> | null;
+  payment_intent?: string | null;
   customer_details?: { email?: string | null } | null;
 };
 
@@ -68,6 +69,10 @@ export function getStripeGateway(): StripeGateway {
         amount_total: session.amount_total,
         currency: session.currency,
         metadata: (session.metadata ?? null) as Record<string, string> | null,
+        payment_intent:
+          typeof session.payment_intent === 'string'
+            ? session.payment_intent
+            : session.payment_intent?.id ?? null,
         customer_details: session.customer_details,
       };
     },

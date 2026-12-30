@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS orders (
   canvas_json TEXT,
   markdown TEXT,
   stripe_session_id TEXT,
+  payment_intent_id TEXT,
   email TEXT,
   generation_error TEXT,
   generation_attempts INTEGER NOT NULL DEFAULT 0,
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS orders (
   refunded_at TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS orders_stripe_session_id ON orders (stripe_session_id);
+CREATE INDEX IF NOT EXISTS orders_payment_intent_id ON orders (payment_intent_id);
 CREATE TABLE IF NOT EXISTS webhook_events (
   id TEXT PRIMARY KEY,
   processed_at TEXT NOT NULL
@@ -77,6 +79,7 @@ async function startBackend(): Promise<Backend> {
       },
     };
     await backend.exec(SCHEMA);
+    await ensurePaymentIntentColumn(backend);
     return backend;
   }
 
@@ -94,6 +97,7 @@ async function startBackend(): Promise<Backend> {
       },
     };
     await backend.exec(SCHEMA);
+    await ensurePaymentIntentColumn(backend);
     return backend;
   }
 
@@ -112,7 +116,7 @@ async function startBackend(): Promise<Backend> {
   cache.llSqlite ??= new DatabaseSync(sqlitePath);
   const db = cache.llSqlite;
   db.exec(SCHEMA);
-  return {
+  const sqliteBackend: Backend = {
     kind: 'sqlite',
     async query(sql, params = []) {
       const stmt = db.prepare(sql);
@@ -127,6 +131,16 @@ async function startBackend(): Promise<Backend> {
       db.exec(sql);
     },
   };
+  await ensurePaymentIntentColumn(sqliteBackend);
+  return sqliteBackend;
+}
+
+async function ensurePaymentIntentColumn(backend: Backend): Promise<void> {
+  try {
+    await backend.exec('ALTER TABLE orders ADD COLUMN payment_intent_id TEXT');
+  } catch {
+    // Column already exists on upgraded databases.
+  }
 }
 
 export async function getBackend(): Promise<Backend> {
@@ -168,6 +182,7 @@ function mapOrder(row: Row): Order {
     canvas: parseJson<LeanCanvas>(row.canvas_json),
     markdown: asString(row.markdown),
     stripeSessionId: asString(row.stripe_session_id),
+    paymentIntentId: asString(row.payment_intent_id),
     email: asString(row.email),
     generationError: asString(row.generation_error),
     generationAttempts: Number(row.generation_attempts ?? 0),
@@ -217,6 +232,12 @@ export async function getOrderBySession(sessionId: string): Promise<Order | null
   return rows[0] ? mapOrder(rows[0]) : null;
 }
 
+export async function getOrderByPaymentIntent(paymentIntentId: string): Promise<Order | null> {
+  const db = await getBackend();
+  const rows = await db.query('SELECT * FROM orders WHERE payment_intent_id = ?', [paymentIntentId]);
+  return rows[0] ? mapOrder(rows[0]) : null;
+}
+
 export async function updateOrder(
   id: string,
   patch: Partial<{
@@ -224,6 +245,7 @@ export async function updateOrder(
     canvas: LeanCanvas | null;
     markdown: string | null;
     stripeSessionId: string | null;
+    paymentIntentId: string | null;
     generationError: string | null;
     generationAttempts: number;
     paidAt: string | null;
@@ -239,6 +261,8 @@ export async function updateOrder(
     markdown: patch.markdown === undefined ? current.markdown : patch.markdown,
     stripeSessionId:
       patch.stripeSessionId === undefined ? current.stripeSessionId : patch.stripeSessionId,
+    paymentIntentId:
+      patch.paymentIntentId === undefined ? current.paymentIntentId : patch.paymentIntentId,
     generationError:
       patch.generationError === undefined ? current.generationError : patch.generationError,
     generationAttempts: patch.generationAttempts ?? current.generationAttempts,
@@ -249,7 +273,7 @@ export async function updateOrder(
   const db = await getBackend();
   await db.query(
     `UPDATE orders SET
-      status = ?, canvas_json = ?, markdown = ?, stripe_session_id = ?,
+      status = ?, canvas_json = ?, markdown = ?, stripe_session_id = ?, payment_intent_id = ?,
       generation_error = ?, generation_attempts = ?, paid_at = ?, delivered_at = ?,
       refunded_at = ?, updated_at = ?
     WHERE id = ?`,
@@ -258,6 +282,7 @@ export async function updateOrder(
       next.canvas ? JSON.stringify(next.canvas) : null,
       next.markdown,
       next.stripeSessionId,
+      next.paymentIntentId,
       next.generationError,
       next.generationAttempts,
       next.paidAt,

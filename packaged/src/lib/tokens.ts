@@ -37,6 +37,31 @@ export async function verifyDownloadToken(
   return timingSafeEqual(a, b);
 }
 
+export async function signClaimToken(orderId: string): Promise<string> {
+  const secret = await getDownloadSecret();
+  const sig = createHmac('sha256', secret).update(`claim.${orderId}`).digest('hex');
+  return `${orderId}.${sig}`;
+}
+
+export async function verifyClaimToken(token: string): Promise<string | null> {
+  const split = token.lastIndexOf('.');
+  if (split <= 0) return null;
+  const orderId = token.slice(0, split);
+  const sig = token.slice(split + 1);
+  const secret = await getDownloadSecret();
+  const expected = createHmac('sha256', secret).update(`claim.${orderId}`).digest('hex');
+  const a = Buffer.from(sig, 'hex');
+  const b = Buffer.from(expected, 'hex');
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  return orderId;
+}
+
+export const CLAIM_COOKIE = 'll_claim';
+
+export function claimCookieHeader(token: string, secure = false): string {
+  return `${CLAIM_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${secure ? '; Secure' : ''}`;
+}
+
 export function randomId(prefix: string): string {
   return `${prefix}_${randomBytes(12).toString('hex')}`;
 }

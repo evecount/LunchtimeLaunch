@@ -55,6 +55,7 @@ export type Order = {
   canvas: LeanCanvas | null;
   markdown: string | null;
   stripeSessionId: string | null;
+  paymentIntentId: string | null;
   email: string | null;
   generationError: string | null;
   generationAttempts: number;

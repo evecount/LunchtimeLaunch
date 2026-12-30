@@ -6,9 +6,10 @@ export function jsonError(message: string, status: number) {
 
 export function sameOriginOk(request: Request): boolean {
   const site = request.headers.get('sec-fetch-site');
-  if (site === 'same-origin' || site === 'none' || site === 'same-site') return true;
-  if (site && site !== 'same-origin') return false;
-  return true;
+  if (site === 'same-origin' || site === 'none') return true;
+  if (site) return false;
+  const origin = request.headers.get('origin');
+  return Boolean(origin && origin !== 'null');
 }
 
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -31,4 +32,14 @@ export function clientKey(request: Request): string {
     request.headers.get('x-real-ip') ||
     'local'
   );
+}
+
+export function readCookie(request: Request, name: string): string | null {
+  const header = request.headers.get('cookie');
+  if (!header) return null;
+  for (const part of header.split(';')) {
+    const [rawKey, ...rest] = part.trim().split('=');
+    if (rawKey === name) return decodeURIComponent(rest.join('='));
+  }
+  return null;
 }

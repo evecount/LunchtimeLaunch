@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getOrderBySession, rememberWebhook } from '@/lib/db';
+import { getOrderByPaymentIntent, getOrderBySession, rememberWebhook } from '@/lib/db';
 import {
   fulfillPaidOrder,
   markOrderPaidFromWebhook,
@@ -10,6 +10,14 @@ import { assertPaidSession, getStripeGateway } from '@/lib/stripe';
 import { resolveAppBaseUrl } from '@/lib/urls';
 
 export const runtime = 'nodejs';
+
+function paymentIntentId(value: unknown): string | null {
+  if (typeof value === 'string' && value) return value;
+  if (value && typeof value === 'object' && 'id' in value && typeof value.id === 'string') {
+    return value.id;
+  }
+  return null;
+}
 
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
@@ -44,6 +52,7 @@ export async function POST(request: Request) {
         amount_total?: number | null;
         currency?: string | null;
         metadata?: Record<string, string> | null;
+        payment_intent?: unknown;
       };
       const orderId = session.metadata?.orderId;
       if (orderId && session.payment_status === 'paid') {
@@ -57,7 +66,7 @@ export async function POST(request: Request) {
           },
           orderId,
         );
-        await markOrderPaidFromWebhook(orderId, session.id);
+        await markOrderPaidFromWebhook(orderId, session.id, paymentIntentId(session.payment_intent));
         await fulfillPaidOrder(orderId, resolveAppBaseUrl(request));
       }
     }
@@ -65,21 +74,15 @@ export async function POST(request: Request) {
     if (event.type === 'charge.refunded') {
       const charge = event.data.object as {
         metadata?: Record<string, string> | null;
-        payment_intent?: string | null;
+        payment_intent?: unknown;
       };
-      const orderId = charge.metadata?.orderId;
+      const intentId = paymentIntentId(charge.payment_intent);
+      const orderId =
+        charge.metadata?.orderId ||
+        (intentId ? (await getOrderByPaymentIntent(intentId))?.id : undefined) ||
+        (intentId ? (await getOrderBySession(intentId))?.id : undefined);
       if (orderId) {
         await revokeRefundedOrder(orderId);
-      } else if (charge.payment_intent) {
-        // Session metadata is the source of truth; look up by stored session if needed.
-      }
-    }
-
-    if (event.type === 'checkout.session.expired') {
-      const session = event.data.object as { id: string };
-      const order = await getOrderBySession(session.id);
-      if (order && (order.status === 'checkout' || order.status === 'draft')) {
-        // Leave the draft intake in place so the founder can start Checkout again.
       }
     }
   } catch (error) {

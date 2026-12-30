@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getOrder, updateOrder } from '@/lib/db';
 import { clientKey, jsonError, rateLimit, sameOriginOk } from '@/lib/http';
 import { getStripeGateway } from '@/lib/stripe';
+import { claimCookieHeader, signClaimToken } from '@/lib/tokens';
 import { checkoutReturnUrls, resolveAppBaseUrl } from '@/lib/urls';
 
 export const runtime = 'nodejs';
@@ -39,7 +40,10 @@ export async function POST(request: Request) {
       stripeSessionId: session.id,
     });
 
-    return NextResponse.json({ url: session.url, sessionId: session.id });
+    const response = NextResponse.json({ url: session.url });
+    const secure = resolveAppBaseUrl(request).startsWith('https://');
+    response.headers.append('Set-Cookie', claimCookieHeader(await signClaimToken(order.id), secure));
+    return response;
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Checkout failed.';
     if (message.includes('STRIPE_SECRET_KEY')) {

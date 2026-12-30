@@ -28,7 +28,7 @@ describe('free preview', () => {
     const response = await previewPost(
       new Request('http://127.0.0.1:4310/api/preview', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify(sampleIntake),
       }),
     );

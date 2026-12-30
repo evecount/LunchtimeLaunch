@@ -103,10 +103,14 @@ export async function fulfillCheckoutSession(
     order = await updateOrder(order.id, {
       status: order.canvas ? 'ready' : 'paid',
       stripeSessionId: session.id,
+      paymentIntentId: session.payment_intent ?? order.paymentIntentId,
       paidAt: order.paidAt ?? new Date().toISOString(),
     });
-  } else if (!order.stripeSessionId) {
-    order = await updateOrder(order.id, { stripeSessionId: session.id });
+  } else if (!order.stripeSessionId || (!order.paymentIntentId && session.payment_intent)) {
+    order = await updateOrder(order.id, {
+      stripeSessionId: session.id,
+      paymentIntentId: session.payment_intent ?? order.paymentIntentId,
+    });
   }
 
   const fulfilled = await generateForPaidOrder(order, baseUrl);
@@ -120,19 +124,25 @@ export async function retryGeneration(sessionId: string, baseUrl?: string): Prom
   return fulfillCheckoutSession(sessionId, baseUrl);
 }
 
-export async function markOrderPaidFromWebhook(orderId: string, sessionId: string): Promise<Order> {
+export async function markOrderPaidFromWebhook(
+  orderId: string,
+  sessionId: string,
+  paymentIntentId?: string | null,
+): Promise<Order> {
   const order = await getOrder(orderId);
   if (!order) throw new Error('Order not found.');
   if (order.status === 'refunded') return order;
   if (order.status === 'ready' || order.status === 'generating' || order.status === 'failed') {
     return updateOrder(order.id, {
       stripeSessionId: sessionId,
+      paymentIntentId: paymentIntentId ?? order.paymentIntentId,
       paidAt: order.paidAt ?? new Date().toISOString(),
     });
   }
   return updateOrder(order.id, {
     status: 'paid',
     stripeSessionId: sessionId,
+    paymentIntentId: paymentIntentId ?? order.paymentIntentId,
     paidAt: new Date().toISOString(),
   });
 }

@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
-import { jsonError, rateLimit, clientKey } from '@/lib/http';
+import { requireBuyerOrder } from '@/lib/buyer';
 import { retryGeneration } from '@/lib/fulfill';
+import { clientKey, jsonError, rateLimit, sameOriginOk } from '@/lib/http';
 import { resolveAppBaseUrl } from '@/lib/urls';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
+  if (!sameOriginOk(request)) return jsonError('Forbidden.', 403);
   if (!rateLimit(`retry:${clientKey(request)}`, 8, 60_000)) {
     return jsonError('Too many retries. Try again shortly.', 429);
   }
@@ -13,16 +15,17 @@ export async function POST(request: Request) {
     const body = (await request.json()) as { sessionId?: string };
     const sessionId = body.sessionId?.trim();
     if (!sessionId) return jsonError('Missing Checkout session.', 400);
+    await requireBuyerOrder(request, sessionId);
     const result = await retryGeneration(sessionId, resolveAppBaseUrl(request));
     return NextResponse.json({
       status: result.order.status,
-      orderId: result.order.id,
       canvas: result.order.canvas,
       generationError: result.order.generationError,
       downloads: result.downloads,
     });
   } catch (error) {
+    const status = typeof error === 'object' && error && 'status' in error ? Number(error.status) : 400;
     const message = error instanceof Error ? error.message : 'Retry failed.';
-    return jsonError(message, 400);
+    return jsonError(message, Number.isFinite(status) ? status : 400);
   }
 }
