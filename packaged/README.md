@@ -28,9 +28,10 @@ Open http://127.0.0.1:4310
 | `STRIPE_SECRET_KEY` | Stripe secret key for Checkout |
 | `STRIPE_PRICE_ID` | Defaults to `price_1UsH3qJX7P4FcFtYw15yEJ04` |
 | `STRIPE_WEBHOOK_SECRET` | Optional. Enables signed webhooks and refund revocation |
-| `AI_API_KEY` | OpenAI-compatible API key, used only after payment |
-| `AI_BASE_URL` | Defaults to `https://api.openai.com/v1` |
-| `AI_MODEL` | Defaults to `gpt-4o-mini` |
+| `GEMINI_API_KEY` | Preferred Gemini API key. Calls `gemini-2.5-flash` after payment |
+| `AI_API_KEY` | Fallback OpenAI-compatible key if `GEMINI_API_KEY` is unset |
+| `AI_BASE_URL` | Optional override. Gemini default is `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `AI_MODEL` | Optional override. Gemini default is `gemini-2.5-flash` |
 | `APP_BASE_URL` | Optional. When unset, success and cancel URLs use the request host |
 | `TURSO_DATABASE_URL` | Turso database, preferred when set |
 | `DATABASE_URL` | Postgres, used when Turso is unset |

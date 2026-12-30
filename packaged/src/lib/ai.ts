@@ -3,6 +3,8 @@ import {
   ASSUMPTION_LABEL,
   DEFAULT_AI_BASE_URL,
   DEFAULT_AI_MODEL,
+  DEFAULT_GEMINI_BASE_URL,
+  DEFAULT_GEMINI_MODEL,
   MAX_AI_INPUT_CHARS,
   MAX_AI_OUTPUT_TOKENS,
   MAX_AI_RESPONSE_CHARS,
@@ -94,19 +96,54 @@ export function normalizeCanvas(intake: Intake, raw: unknown): LeanCanvas {
   };
 }
 
+export type AiConfig = {
+  apiKey: string;
+  baseUrl: string;
+  model: string;
+  provider: 'gemini' | 'openai-compatible';
+};
+
+export function resolveAiConfig(): AiConfig {
+  const geminiKey = process.env.GEMINI_API_KEY?.trim() ?? '';
+  const fallbackKey = process.env.AI_API_KEY?.trim() ?? '';
+  const overrideBase = process.env.AI_BASE_URL?.trim() ?? '';
+  const overrideModel = process.env.AI_MODEL?.trim() ?? '';
+
+  if (geminiKey) {
+    return {
+      apiKey: geminiKey,
+      baseUrl: (overrideBase || DEFAULT_GEMINI_BASE_URL).replace(/\/$/, ''),
+      model: overrideModel || DEFAULT_GEMINI_MODEL,
+      provider: 'gemini',
+    };
+  }
+
+  if (fallbackKey) {
+    return {
+      apiKey: fallbackKey,
+      baseUrl: (overrideBase || DEFAULT_AI_BASE_URL).replace(/\/$/, ''),
+      model: overrideModel || DEFAULT_AI_MODEL,
+      provider: 'openai-compatible',
+    };
+  }
+
+  throw new Error('GEMINI_API_KEY is not set.');
+}
+
+let fetchImpl: typeof fetch = fetch;
+
+export function setFetchForTests(nextFetch: typeof fetch | null): void {
+  fetchImpl = nextFetch ?? fetch;
+}
+
 export function createHttpAiClient(): AiClient {
   return {
     async complete(prompt: string) {
-      const apiKey = process.env.AI_API_KEY?.trim();
-      if (!apiKey) {
-        throw new Error('AI_API_KEY is not set.');
-      }
-      const baseUrl = (process.env.AI_BASE_URL?.trim() || DEFAULT_AI_BASE_URL).replace(/\/$/, '');
-      const model = process.env.AI_MODEL?.trim() || DEFAULT_AI_MODEL;
+      const { apiKey, baseUrl, model } = resolveAiConfig();
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
       try {
-        const response = await fetch(`${baseUrl}/chat/completions`, {
+        const response = await fetchImpl(`${baseUrl}/chat/completions`, {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${apiKey}`,

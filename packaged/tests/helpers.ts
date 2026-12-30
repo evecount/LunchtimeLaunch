@@ -48,7 +48,10 @@ export async function setupTestEnv() {
   process.env.STRIPE_PRICE_ID = 'price_1UsH3qJX7P4FcFtYw15yEJ04';
   delete process.env.TURSO_DATABASE_URL;
   delete process.env.DATABASE_URL;
+  delete process.env.GEMINI_API_KEY;
   delete process.env.AI_API_KEY;
+  delete process.env.AI_BASE_URL;
+  delete process.env.AI_MODEL;
   delete process.env.STRIPE_SECRET_KEY;
   delete process.env.STRIPE_WEBHOOK_SECRET;
   delete process.env.RESEND_API_KEY;
